@@ -37,7 +37,7 @@ The army form is organised down to company level. Each company row shows its bat
 
 - **Game year:** the year of the submission sets the technology standard (see `RULES.md`). Designs must use what existed by that year.
 - **Turn:** one turn is three months, so there are four turns a year. Give build times in turns.
-- **Money:** give each cost in the nation's own currency, with a US dollar reference at that game year's exchange rate. Rates are in `world/economy-1894.md`.
+- **Money:** give each cost in the nation's own currency, with a US dollar reference at that game year's exchange rate. Rates are in `world/economy-1910.md`.
 - **Dimensions:** metric units with imperial in brackets for ships, for example 152 mm (6 in).
 
 ## Images

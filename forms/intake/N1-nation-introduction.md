@@ -49,7 +49,7 @@ Full government detail goes in form G-1.
 
 ## 5. History in brief
 
-Five to ten lines on how the nation got to 1894, starting from the last major events it has lived through.
+Five to ten lines on how the nation got to 1910, starting from the last major events it has lived through.
 
 ## 6. Foreign relations
 
