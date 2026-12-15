@@ -9,7 +9,7 @@ Adapted for the 1894 game on 2026-12-15 from the 1945 rules. The game master can
 
 ## Calendar
 - The game year (for example "1894") is the in-game calendar, and it matches the technology level. The game starts in 1894.
-- One year has 26 turns.
+- One turn is three months, so one year has 4 turns.
 
 ## Technology: the 1894 standard
 Every design must be buildable with 1894 technology.
@@ -29,7 +29,7 @@ Designs must also be consistent with themselves and with the nation:
 
 ## Economy
 - **Budget = GDP × tax rate.** Players set their own tax rate; 15–35% is normal.
-- **Per-turn budget = yearly budget ÷ 26.**
+- **Per-turn budget = yearly budget ÷ 4.**
 - **Money:** amounts are in 1894 US dollars, with each nation's own currency alongside. Figures, exchange rates and starting budgets will be in `world/economy-1894.md`.
 - **Build costs** are spread across the build time, turn by turn.
 
