@@ -39,31 +39,3 @@ Include small arms, artillery, armour, ammunition and vehicle plants.
 | Copper, tin, nickel or other metals |  |  |  |
 | Explosives and powder |  |  |  |
 | Chemicals |  |  |  |
-
-## 5. Power and transport
-
-| Item | Entry |
-| --- | --- |
-| Electric power (capacity and main sources) |  |
-| Railways (route kilometres) |  |
-| Ports and their handling capacity |  |
-| Merchant shipping (number and tonnage) |  |
-
-## 6. Skilled labour
-
-| Item | Entry |
-| --- | --- |
-| Skilled engineers and machinists (estimate) |  |
-| Skilled workers in shipbuilding |  |
-| Skilled workers in arms production |  |
-| Training schools and their output per year |  |
-
-## 7. Limits and needs
-
-- **Biggest bottleneck:**
-- **Materials bought abroad:** name the supplier and treaty, if any.
-- **Expansion planned in the next ten turns:**
-
-## 8. Notes
-
-Anything else the Intake bot should record.
