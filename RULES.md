@@ -8,17 +8,17 @@ Adapted for the 1894 game on 2026-12-15 from the 1945 rules. The game master can
 - **Intake bot (Claude Haiku):** takes in player commands, checks them, looks things up, and passes design and battle cases to the Umpire. What it forwards is a case to judge, not a ruling or a rule change.
 
 ## Calendar
-- The game year (for example "1894") is the in-game calendar, and it matches the technology level. The game starts in 1894.
+- The game year (for example "1894") is the in-game calendar, and it sets the technology level. The technology advances with the calendar: in 1895 the standard is 1895 technology, and so on. The game starts in 1894.
 - One turn is three months, so one year has 4 turns.
 
-## Technology: the 1894 standard
-Every design must be buildable with 1894 technology.
+## Technology: the standard of the current year
+Every design must be buildable with the technology of the current game year (1894 at the start). Each new game year raises the standard, so designs that were rejected or in research may become buildable later.
 
 | Ruling | Meaning | Examples |
 | --- | --- | --- |
-| **Approved** | Existed and worked by the end of 1894, even if rare | Smokeless powder, quick-firing breech-loading guns, steel armoured warships, pre-dreadnought battleships, torpedo boats, Maxim-type machine guns, bolt-action repeating rifles, electric lighting, telephones, petrol-engined road vehicles in limited numbers |
-| **Research project** | Only prototyped or theoretical by 1894. Not banned, but it needs research time and money before it enters service | Practical submarines, steam turbine warships, wireless telegraphy, gliders and powered flight, armoured fighting vehicles with tracks |
-| **Rejected** | Clearly later technology | Radar, jet engines, aircraft carriers, radio-controlled weapons, guided missiles, nuclear propulsion, transistors |
+| **Approved** | Existed and worked by the end of the current game year, even if rare | Smokeless powder, quick-firing breech-loading guns, steel armoured warships, pre-dreadnought battleships, torpedo boats, Maxim-type machine guns, bolt-action repeating rifles, electric lighting, telephones, petrol-engined road vehicles in limited numbers |
+| **Research project** | Only prototyped or theoretical by the current game year. Not banned, but it needs research time and money before it enters service | Practical submarines, steam turbine warships, wireless telegraphy, gliders and powered flight, armoured fighting vehicles with tracks |
+| **Rejected** | Clearly later than the current game year | Radar, jet engines, aircraft carriers, radio-controlled weapons, guided missiles, nuclear propulsion, transistors |
 
 These examples are a first draft for the GM to confirm.
 
@@ -36,7 +36,7 @@ Designs must also be consistent with themselves and with the nation:
 ## Battles
 The Umpire decides each battle from:
 - the forces actually present, and their condition and availability (see `world/mediator-rulings.md` R-2);
-- 1894-era doctrine, training and command;
+- doctrine, training and command of the current game year;
 - geography, weather, time of day, and who has scouting advantages;
 - logistics: coal or fuel, ammunition stocks, and distance from base;
 - some luck.
