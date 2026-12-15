@@ -8,7 +8,24 @@ Players submit technology designs to the Naval Arcs Umpire (Claude Opus) using t
 | `E1-naval-ship.md` | Warships and naval auxiliaries |
 | `E1-civilian-ship.md` | Merchant ships, liners, ferries and other non-military vessels |
 
-## How to submit
+## Intake forms (for the Intake bot, Claude Haiku)
+
+These forms set up a nation's record. They go to the Intake bot, not the Umpire. The Intake bot logs them and passes anything that needs a ruling to the Umpire.
+
+| Form | File in `forms/intake/` | Use it for |
+| --- | --- | --- |
+| N-1 | `N1-nation-introduction.md` | Nation name, leadership, people, history, foreign relations |
+| G-1 | `G1-government.md` | Type of government, head of state, legislature, limits on power |
+| F-1 | `F1-economy-and-currency.md` | Currency, GDP, fiscal policy for each game year, public spending, trade |
+| I-1 | `I1-industrial-base.md` | Shipyards, factories, raw materials, power, transport, skilled labour |
+| O-1 army | `O1-army-organisation.md` | Army ranks, unit types, and every company in service |
+| O-1 navy | `O1-navy-organisation.md` | Navy commands, ship classes, naval aviation, shore establishments |
+
+Copy each form into `submissions/` and name it `<nn>-<nation>-<form>-<short-name>.md`, for example `05-koingrad-O1-army-organisation.md` or `05-koingrad-G1-government.md`. Post the file path to the Intake bot on Discord.
+
+The army form is organised down to company level. Each company row shows its battalion, regiment, brigade, division and corps, so the full chain of command is visible.
+
+## How to submit designs
 
 1. Copy the right form into `submissions/`.
 2. Name it `<nn>-<nation>-E1-<design-name>.md`, for example `05-koingrad-E1-KTAN-95-tank.md`. Use the nation's two-digit number and a short design name with hyphens.
