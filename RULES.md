@@ -1,4 +1,4 @@
-# Naval Arcs: core rules
+# Smoklen x Mathy: core rules
 
 Adapted for the 1894 game on 2026-12-15 from the 1945 rules. The game master can change any of it; the GM's word overrides this file.
 
