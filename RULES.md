@@ -24,13 +24,13 @@ These examples are a first draft for the GM to confirm.
 
 Designs must also be consistent with themselves and with the nation:
 - **Physics:** displacement and weight must cover the armour, armament and machinery claimed; speed must match the installed power; range must match the fuel.
-- **Cost:** costs are in 1894 US dollars and must be in line with comparable real designs.
+- **Cost:** costs are in the building nation's own currency, with a US dollar reference at that game year's exchange rate. They must be in line with comparable real designs.
 - **Capacity:** the nation must have the slipways, factories, raw materials and skilled labour to build it.
 
 ## Economy
-- **Budget = GDP × tax rate.** Players set their own tax rate; 15–35% is normal.
+- **Budget = GDP × tax rate, set for each game year.** Players set their own tax rate; 15–35% is normal. Each nation's fiscal policy (tax rate and the budget it produces) is recorded for every game year and can change from one year to the next.
 - **Per-turn budget = yearly budget ÷ 4.**
-- **Money:** amounts are in 1894 US dollars, with each nation's own currency alongside. Figures, exchange rates and starting budgets will be in `world/economy-1894.md`.
+- **Money:** each nation has its own currency, and its budgets, costs and prices are stated in that currency. US dollars are only a reference for comparing nations, converted at that game year's exchange rate. GDP, tax rates, exchange rates and starting budgets are recorded in `world/economy-1894.md`, with a section added for each new game year.
 - **Build costs** are spread across the build time, turn by turn.
 
 ## Battles
