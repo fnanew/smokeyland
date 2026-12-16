@@ -66,7 +66,7 @@ Add rows as needed. Write "None" if there are no images. Profile, deck plan and 
 
 ## 7. Technology claim
 
-Name the closest real ship available by the current game year, and say what in this design goes beyond it. Say whether the propulsion, armour, guns and fire control each exist at this standard.
+Is there a real-life equivalent, or real-life equipment this design is based on? If so, name it. If not, write "None".
 
 ## 8. Cost and build
 

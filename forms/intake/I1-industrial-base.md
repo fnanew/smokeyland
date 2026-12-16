@@ -26,16 +26,3 @@ Include small arms, artillery, armour, ammunition and vehicle plants.
 | Plant | Location | Products | Output per turn | Status (current / planned) |
 | --- | --- | --- | --- | --- |
 | | | | | |
-
-## 4. Heavy industry and materials
-
-| Item | Annual output | Source (domestic or imported) | Notes |
-| --- | --- | --- | --- |
-| Iron ore |  |  |  |
-| Coal |  |  |  |
-| Steel |  |  |  |
-| Armour plate |  |  |  |
-| Oil or fuel |  |  |  |
-| Copper, tin, nickel or other metals |  |  |  |
-| Explosives and powder |  |  |  |
-| Chemicals |  |  |  |

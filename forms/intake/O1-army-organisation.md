@@ -5,7 +5,7 @@
 **Submitted by:** <player name>
 **Nation number:** <nn>
 
-Organise land forces down to company level. Give headcounts as the number of men on strength. Equipment must match what is in `submissions/00-equipment-register.md` or be marked as a 1894 stand-in until it is approved.
+Organise land forces down to company level. Give headcounts as the number of men on strength. Equipment must match what is in `submissions/00-equipment-register.md` or be marked as a stand-in until it is approved.
 
 ## 1. Rank ladder
 
