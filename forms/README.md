@@ -1,5 +1,7 @@
 # Design forms (Form E-1)
 
+**Fill in forms online:** open `forms/fill.html` (also published at https://claude.ai/artifact/Sii4SWpPjwXMqSAcHhFrcX). It has every form below as fill-in fields, keeps your draft in your browser, and gives you the finished Markdown and the message for the bot to paste into Discord. The Markdown templates below stay the reference.
+
 Players submit technology designs to the Naval Arcs Umpire (Claude Opus) using these forms. The Umpire rules on each design and writes its ruling into the same file.
 
 | Form | Use it for |

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1910 wargame forms</title>
+<meta name="claude:search" content="A fillable page for the 1910 Discord wargame's player forms: design submissions (Form E-1 for military equipment, warships and civilian ships) and nation intake forms (N-1, G-1, F-1, I-1, O-1). Players pick a form, fill in fields and table rows, and copy the finished Markdown and a ready Discord message for the Umpire or Intake bot. Drafts are kept in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111a21);--ink:light-dark(#14202a,#e8edf1);--mut:light-dark(#566572,#9fb0bd);--band:light-dark(#1f3b4d,#0b1820);--bandink:#f2f5f7;--line:light-dark(#cdd6dd,#2c3d4a);--card:light-dark(#f3f6f8,#18252f);--acc:#c8102e;--field:light-dark(#fff,#0f1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Old Standard TT",Georgia,serif;line-height:1.05;margin:0}
+header{background:var(--band);color:var(--bandink);padding:28px 16px 20px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 18px;max-width:70ch;color:#c9d6df}
+.pick{display:flex;flex-wrap:wrap;gap:8px 18px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{font-weight:600;font-size:14px;color:#c9d6df;margin-right:4px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid #4d6b7f;background:transparent;color:var(--bandink);cursor:pointer}
+.chip[aria-current=true]{background:var(--bandink);color:#1f3b4d;border-color:var(--bandink);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 16px 60px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);display:flex;flex-direction:column}}
+section{border-top:3px solid var(--ink);padding:14px 0 22px}
+h2{font-size:26px;margin-bottom:6px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.wide{grid-column:1/-1}
+label .req{color:var(--acc)}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.miss{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.row h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.x{min-height:36px;min-width:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--mut);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+aside{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+aside h2{font-size:24px}
+.to{margin:4px 0 12px;font-size:15px}
+.to strong{color:var(--acc)}
+pre{overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.5 "IBM Plex Mono",monospace;white-space:pre-wrap;word-break:break-word;flex:1;min-height:160px;margin:10px 0 0}
+.cmd{font:13px/1.5 "IBM Plex Mono",monospace;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-wrap:anywhere;margin:6px 0}
+.small{font-size:14px;color:var(--mut)}
+.status{font-size:14px;font-weight:600;color:var(--acc);min-height:1.4em}
+ol.steps{padding-left:20px;margin:8px 0;font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Wargame forms, 1910</h1>
+<p>Pick a form, fill it in, then copy the result into Discord for the bot. Your draft is saved in this browser as you type.</p>
+<nav class="pick" id="pick"></nav>
+</div></header>
+<main class="wrap">
+<form id="form" novalidate autocomplete="off"></form>
+<aside>
+<h2 id="ptitle">Ready to send</h2>
+<p class="to" id="to"></p>
+<ol class="steps">
+<li>Fix anything marked in red.</li>
+<li>Copy the form and paste it into Discord. Long forms turn into a text file attachment, which the bot reads.</li>
+<li>Copy the bot message and send it in the same post.</li>
+</ol>
+<div class="small">Bot message</div>
+<div class="cmd" id="cmd"></div>
+<div class="small">File name, if you also save it in <code>submissions/</code>: <code id="fname"></code></div>
+<p class="status" id="status" role="status"></p>
+<div class="bar">
+<button class="btn pri" type="button" id="copyMd">Copy form</button>
+<button class="btn" type="button" id="copyCmd">Copy bot message</button>
+<button class="btn" type="button" id="clear">Clear this form</button>
+</div>
+<pre id="md"></pre>
+</aside>
+</main>
+<script>
+{
+const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const BASED=['new design','improvement of an existing design','licence-built or imported'];
+const STATUS=['current','planned'];
+const IMG={t:'grid',k:'images',cols:[{h:'File (in `submissions/images/`, or Discord link)',d:'Discord link or file name'},'What it shows','Caption'],row:'Image',empty:'None',hint:'Post each image in Discord and paste its message link here. Add a caption saying what it shows.'};
+const COST={t:'cost',k:'cost',label:'Unit cost'};
+const RULING='\n---\n\n## Umpire ruling\n\n*(Filled in by the Umpire.)*\n\n**Ruling:** APPROVED / NEEDS RESEARCH / REJECTED\n\n**Notes:**\n';
+const L=(k,label,x={})=>({k,label,...x});
+
+const FORMS=[
+{id:'e1-equipment',grp:'Designs',chip:'Equipment',code:'E-1',to:'umpire',file:'E1',name:'name',
+ extra:L('category','Category',{opts:['small arms','artillery','armour','aircraft','anti-aircraft','other ground equipment']}),
+ secs:[
+ {h:'Design',t:'list',items:[L('name','Name',{req:1}),L('role','Type and role'),L('based','Based on',{t:'based'})]},
+ {h:'Images',...IMG},
+ {h:'Specifications',t:'kv',k:'spec',rows:['Crew','Overall dimensions (L × W × H)','Weight (empty / loaded)','Armament and calibre','Muzzle velocity / projectile weight','Rate of fire','Effective range','Armour (thickness and material)','Engine and power (for vehicles and aircraft)','Top speed / cruising speed','Range and fuel or endurance','Ammunition or fuel supply needed']},
+ {h:'Technology claim',t:'text',k:'tech',hint:'Name the closest real design available by the current game year, and say what in this design goes beyond it.'},
+ {h:'Cost',t:'list',items:[COST,L('turns','Build time (turns)',{num:1,suf:' turns',out:'Build time'}),L('running','Running cost per year (optional)')]},
+ {h:'Capacity',t:'text',k:'cap',hint:'Factories, raw materials and skilled labour needed, and whether the nation has them. If licence-built or imported, name the seller.'},
+ {h:'Fit',t:'list',items:[L('fit1','Calibre and ammunition',{area:1,hint:'Does it use an existing calibre?'}),L('fit2','Supply chain',{area:1,hint:'Spare parts, fuel and ammunition, and whether the nation supplies them.'})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'e1-naval',grp:'Designs',chip:'Warship',code:'E-1',to:'umpire',file:'E1',name:'name',
+ extra:L('category','Ship type',{opts:['battleship','armoured cruiser','cruiser','destroyer','torpedo boat','submarine','gunboat','other']}),
+ secs:[
+ {h:'Design',t:'list',items:[L('name','Class and name',{req:1}),L('role','Role'),L('based','Based on',{t:'based'}),L('num','Number to be built',{num:1})]},
+ {h:'Images',...IMG},
+ {h:'Hull and dimensions',t:'kv',k:'hull',rows:['Standard displacement','Full-load displacement','Length overall','Beam','Draught (full load)','Freeboard (forward / aft)','Complement (crew)']},
+ {h:'Protection',t:'kv',k:'prot',rows:['Belt armour (thickness, extent)','Deck armour','Turret and barbette armour','Conning tower armour','Subdivision and internal protection']},
+ {h:'Armament',t:'kv',k:'arm',rows:['Main armament (number, calibre, mounting)','Secondary and quick-firing armament','Machine guns and small arms','Torpedo tubes (number, calibre)','Fire control (rangefinders, director, wireless)']},
+ {h:'Machinery and performance',t:'kv',k:'mach',rows:['Propulsion (reciprocating engines, turbines, boilers, or other)','Installed power (horsepower)','Top speed (trial and sea speed)','Coal capacity and fuel type','Range at economical speed (nautical miles)','Endurance']},
+ {h:'Technology claim',t:'text',k:'tech',hint:'Name the closest real ship available by the current game year, and what goes beyond it. Say whether the propulsion, armour, guns and fire control each exist at this standard.'},
+ {h:'Cost and build',t:'list',items:[COST,L('turns','Build time (turns)',{num:1,suf:' turns',out:'Build time'}),L('yard','Shipyard needed',{hint:'Slipway size and facilities required'})]},
+ {h:'Capacity',t:'text',k:'cap',hint:'Slipways, dockyards, armour plate, gun and machinery makers and skilled labour needed, and whether the nation has them.'},
+ {h:'Fit',t:'list',items:[L('fit1','Calibre and ammunition',{area:1}),L('fit2','Coal and supply',{area:1,hint:'Where it coals, and whether the nation has bases that can supply it.'}),L('fit3','Fleet',{area:1,hint:'How it fits with existing ships of the same navy.'})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'e1-civilian',grp:'Designs',chip:'Civilian ship',code:'E-1',to:'umpire',file:'E1',name:'name',
+ extra:L('category','Ship type',{opts:['liner','passenger ferry','cargo ship','tanker','collier','fishing vessel','other']}),
+ secs:[
+ {h:'Design',t:'list',items:[L('name','Class and name',{req:1}),L('role','Role and intended routes'),L('based','Based on',{t:'based'}),L('num','Number to be built',{num:1})]},
+ {h:'Images',...IMG},
+ {h:'Hull and dimensions',t:'kv',k:'hull',rows:['Gross tonnage','Net tonnage','Deadweight tonnage','Length overall','Beam','Draught (loaded)']},
+ {h:'Capacity',t:'kv',k:'capk',rows:['Passengers (by class, if a liner)','Crew','Cargo capacity (cubic metres or tons)','Refrigerated or special cargo spaces (if any)','Fuel capacity']},
+ {h:'Machinery and performance',t:'kv',k:'mach',rows:['Propulsion (engines, boilers, or other)','Installed power (horsepower)','Service speed (knots)','Range at service speed (nautical miles)','Fuel type and bunkering needs']},
+ {h:'Technology claim',t:'text',k:'tech',hint:'Name the closest real merchant ship available by the current game year, and what goes beyond it.'},
+ {h:'Cost and build',t:'list',items:[COST,L('turns','Build time (turns)',{num:1,suf:' turns',out:'Build time'}),L('yard','Shipyard needed')]},
+ {h:'Capacity',t:'text',k:'cap',hint:'Slipways, engine builders, steel supply and skilled labour needed, and whether the nation has them.'},
+ {h:'Fit',t:'list',items:[L('fit1','Ports',{area:1,hint:'Which ports it can use (depth, berths, cargo handling).'}),L('fit2','Military use',{area:1,hint:'Could it be requisitioned or converted in wartime, and what would that take?'}),L('fit3','Trade',{area:1})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'n1',grp:'Intake',chip:'N-1 Nation',code:'N-1',title:'Nation introduction',to:'intake',file:'N1-nation-introduction',
+ secs:[
+ {h:'Identity',t:'kv',k:'id',rows:['Official name','Name in the national language (if different)','Short name used in play','Capital','Other major cities (up to five)','Demonym (what citizens are called)']},
+ {h:'Flag, emblem and images',...IMG},
+ {h:'People and society',t:'kv',k:'ppl',rows:['Population (estimate for the game year)','Main peoples and their share','Languages','Main religions','Naming style (for people and places)','Literacy and schooling, in brief']},
+ {h:'Leadership',t:'kv',k:'lead',rows:['Head of state (name, title, since)','Head of government (name, title, since)','Foreign minister','Defence minister','Finance minister']},
+ {h:'History in brief',t:'text',k:'hist',hint:'Five to ten lines on how the nation got to the game year.'},
+ {h:'Foreign relations',t:'grid',k:'rel',cols:['Nation','Relationship (ally, friend, neutral, rival, enemy)','Basis (treaty, trade, border, grievance)'],empty:'None'},
+ {h:'Goals and fears',t:'list',items:[L('aims','Aims for the next ten years',{area:1}),L('worry','Biggest worry',{area:1})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'g1',grp:'Intake',chip:'G-1 Government',code:'G-1',title:'Type of government',to:'intake',file:'G1-government',
+ secs:[
+ {h:'Type of government',t:'list',items:[L('gtype','Type',{opts:['monarchy','absolute monarchy','constitutional monarchy','republic','presidential republic','parliamentary republic','one-party state','empire','dual monarchy','federation','other']}),L('gother','Detail, or the type if other'),L('gdesc','Short description (two to four lines)',{area:1})]},
+ {h:'Head of state',t:'kv',k:'hos',rows:['Title','Name','How they gain office (inheritance, election, appointment)','Term length or whether it is for life','Powers (what they can do alone)']},
+ {h:'Head of government',t:'kv',k:'hog',rows:['Title','Name','How they gain office','Who they answer to']},
+ {h:'Legislature',t:'kv',k:'leg',rows:['Name of the legislature','Number of chambers and their names','Members and how they are chosen','Electoral system','Who can vote (franchise)','Next election (game year and turn)']},
+ {h:'Parties and factions',t:'grid',k:'parties',cols:['Party or faction','Leader','Seats or strength','Position on war and tax'],empty:'None'},
+ {h:'Limits on power',t:'list',items:[L('const','Constitution or founding law',{hint:'Name and date'}),L('war','Who approves war and treaties'),L('tax','Who sets taxes and the budget'),L('cmd','Who commands the armed forces'),L('courts','Courts or other checks')]},
+ {h:'Stability',t:'list',items:[L('stab','Current stability',{opts:['stable','strained','unstable']}),L('threats','Main threats to the government',{area:1}),L('reforms','Planned reforms or elections',{area:1})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'f1',grp:'Intake',chip:'F-1 Economy',code:'F-1',title:'Economy and currency',to:'intake',file:'F1-economy-and-currency',
+ secs:[
+ {h:'Currency',t:'kv',k:'cur',rows:['Name of currency (plural and singular)','Symbol or abbreviation','Subunit and how many make one unit','Exchange rate to US$ for this game year (per US$1)','Backed by (gold, silver, paper, other)','Central bank or issuing body','Recent devaluation or monetary crisis, if any']},
+ {h:'National income',t:'kv',k:'inc',head:['Item','Entry (in own currency)'],rows:['GDP for this game year','Population used for the GDP figure','GDP per head']},
+ {h:'Fiscal policy for this game year',t:'grid',k:'fisc',cols:['Game year','Tax rate (15–35% is normal)','Yearly budget (GDP × tax rate)','Per-turn budget (÷ 4)','Planned deficit or surplus','Borrowing (amount and lender)'],init:[['{year}']],hint:'One row per game year. Yearly budget is GDP × tax rate; the per-turn budget is a quarter of it.'},
+ {h:'Public spending',t:'grid',k:'spend',cols:['Area','Share of budget (%)','Amount (own currency)'],fixed:['Army','Navy','Research and development','Industry and infrastructure','Education and health','Debt service','Other']},
+ {h:'Trade',t:'grid',k:'trade',cols:['Item','Main partners','Share of trade (%)'],fixed:['Main exports','Main imports','Trade treaties in force']},
+ {h:'Notes',t:'text',k:'notes',hint:'Tariffs, sanctions or plans for the next fiscal year.'}]},
+{id:'i1',grp:'Intake',chip:'I-1 Industry',code:'I-1',title:'Industrial base',to:'intake',file:'I1-industrial-base',
+ secs:[
+ {h:'Shipbuilding',t:'grid',k:'ship',cols:['Yard or slipway','Location','Largest ship it can build (tons)','Slipways or docks','Output per turn (ships)',{h:'Status (current / planned)',opts:STATUS}],empty:'None',hint:'Capacity figures are per turn (three months).'},
+ {h:'Army and weapons production',t:'grid',k:'army',cols:['Plant','Location','Products','Output per turn',{h:'Status (current / planned)',opts:STATUS}],empty:'None',hint:'Small arms, artillery, armour, ammunition and vehicle plants.'},
+ {h:'Aircraft and engines',t:'grid',k:'air',cols:['Plant','Location','Products','Output per turn',{h:'Status (current / planned)',opts:STATUS}],empty:'None'},
+ {h:'Heavy industry and materials',t:'grid',k:'heavy',cols:['Item','Annual output','Source (domestic or imported)','Notes'],fixed:['Iron ore','Coal','Steel','Armour plate','Oil or fuel','Copper, tin, nickel or other metals','Explosives and powder','Chemicals']}]},
+{id:'o1-army',grp:'Intake',chip:'O-1 Army',code:'O-1',title:'Army organisation',to:'intake',file:'O1-army-organisation',
+ secs:[
+ {h:'Rank ladder',t:'grid',k:'ranks',cols:['Rank','Equivalent'],hint:'Lowest to highest, with the English equivalent if the names are in another language.'},
+ {h:'Unit types',t:'grid',k:'units',cols:['Unit type','Standard strength (men)','Parts','Standard equipment'],fixed:['Company','Battalion','Regiment','Brigade','Division','Corps','Army']},
+ {h:'Army order of battle (company level)',t:'grid',k:'oob',cols:['Company','Battalion','Regiment','Brigade','Division','Corps','Home location','Strength (men)','Main equipment (counts)','Commander'],copy:1,hint:'One row per company. "Add a copy" repeats the last row so you only change what differs.'},
+ {h:'Equipment in reserve or research',t:'grid',k:'eq',cols:['Equipment',{h:'Status',opts:['in service','reserve','research','stand-in']},'Replaces or is replaced by','Notes'],empty:'None',hint:'Equipment must match the equipment register, or be marked as a stand-in until approved.'},
+ {h:'Mobilisation',t:'kv',k:'mob',rows:['Peacetime strength','Reserve strength','Days or turns to mobilise','Reserve training system']},
+ {h:'Command',t:'list',items:[L('cic','Commander in chief'),L('cgs','Chief of the general staff'),L('doc','Doctrine in brief (three to five lines)',{area:1})]},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'o1-navy',grp:'Intake',chip:'O-1 Navy',code:'O-1',title:'Navy organisation',to:'intake',file:'O1-navy-organisation',
+ secs:[
+ {h:'Command structure',t:'grid',k:'cmd',cols:['Formation','Commander','Home port','Ships (count)','Notes'],init:[['Fleet'],['Squadron'],['Flotilla']]},
+ {h:'Ship order of battle',t:'grid',k:'ships',cols:['Ship class','Type','Number in service','Number building (turns left)','Home port or fleet','Crew per ship',{h:'Status',opts:['active','reserve','refit']}],hint:'Ships must match approved designs in the equipment register, or be marked as under construction.'},
+ {h:'Naval aviation (if any)',t:'grid',k:'avi',cols:['Unit','Aircraft type','Number','Base'],empty:'None'},
+ {h:'Shore establishments',t:'grid',k:'shore',cols:['Establishment','Location','Purpose (dockyard, naval base, coastal battery, air station)','Notes'],empty:'None'},
+ {h:'Manning',t:'kv',k:'man',rows:['Officers on strength','Ratings (enlisted sailors) on strength','Naval reserve strength','Training schools and their output per year']},
+ {h:'Command',t:'list',items:[L('cic','Naval minister or commander in chief'),L('doc','Doctrine in brief (three to five lines)',{area:1})]},
+ {h:'Notes',t:'text',k:'notes'}]}
+];
+
+const COMMON=[L('nation','Nation',{req:1,list:['Koingrad']}),L('nn','Nation number',{req:1,hint:'05',pat:'\\d{1,2}'}),L('player','Submitted by (Discord name)',{req:1}),L('date','Submitted',{date:1}),L('year','Game year',{num:1}),L('turn','Turn',{opts:['Q1','Q2','Q3','Q4']})];
+const DEF={date:TODAY,year:'1910',turn:'Q1'};
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let common={...DEF,...(store.get('wg-common')||{})};
+let cur,st;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colH=c=>typeof c==='string'?c:c.h;
+const slug=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const one=s=>String(s??'').trim().replace(/\s*\n\s*/g,' / ');
+const cell=s=>one(s).replace(/\|/g,'\\|');
+const block=s=>String(s??'').trim();
+
+function fresh(f){const s={};for(const sec of f.secs){if(sec.t==='grid'){s[sec.k]=sec.fixed?sec.fixed.map(x=>[x]):(sec.init||[[]]).map(r=>r.map(v=>v.replace('{year}',common.year||'')))}}return s}
+function load(f){cur=f;st=store.get('wg-'+f.id)||fresh(f);for(const sec of f.secs)if(sec.t==='grid'&&!Array.isArray(st[sec.k]))st[sec.k]=fresh(f)[sec.k];render()}
+function save(){store.set('wg-'+cur.id,st);store.set('wg-common',common)}
+
+function input(id,spec,val,src){
+ const a=`id="${esc(id)}" data-src="${src}" data-k="${esc(spec.k)}"`;
+ if(spec.opts)return `<select ${a}><option value="">Choose…</option>${spec.opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(spec.area)return `<textarea ${a} placeholder="${esc(spec.hint||'')}">${esc(val)}</textarea>`;
+ const type=spec.date?'date':'text';
+ return `<input ${a} type="${type}" ${spec.num?'inputmode="numeric"':''} ${spec.list?`list="dl-${esc(spec.k)}"`:''} value="${esc(val)}" placeholder="${esc(spec.hint||'')}">${spec.list?`<datalist id="dl-${esc(spec.k)}">${spec.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
+}
+const lab=(id,spec,inner)=>`<label for="${esc(id)}" class="${spec.area?'wide':''}">${esc(spec.label)}${spec.req?' <span class="req">(required)</span>':''}${inner}</label>`;
+
+function secHtml(sec,i){
+ let h=`<section data-sec="${i}"><h2>${i+1}. ${esc(sec.h)}</h2>${sec.hint?`<p class="hint">${esc(sec.hint)}</p>`:''}`;
+ if(sec.t==='list'){h+='<div class="fields">'+sec.items.map(it=>{
+  if(it.t==='based')return `<label for="f-based">Based on<select id="f-based" data-src="f" data-k="based">${['',...BASED].map(o=>`<option value="${o}"${st.based===o?' selected':''}>${o||'Choose…'}</option>`).join('')}</select></label><label for="f-basedx">Name the design or seller<input id="f-basedx" data-src="f" data-k="basedx" value="${esc(st.basedx)}"></label>`;
+  if(it.t==='cost')return ['amt','cur','usd'].map((p,j)=>{const lb=['Unit cost (amount)','Currency','About US$ at this year’s rate'][j];const k='cost_'+p;const v=st[k]??(p==='cur'?common.currency||'':'');return `<label for="f-${k}">${lb}<input id="f-${k}" data-src="f" data-k="${k}" value="${esc(v)}" ${p!=='cur'?'inputmode="decimal"':''}></label>`}).join('');
+  return lab('f-'+it.k,it,input('f-'+it.k,it,st[it.k]??'','f'))}).join('')+'</div>'}
+ else if(sec.t==='kv'){h+='<div class="fields">'+sec.rows.map((r,j)=>{const k=sec.k+'.'+j;return lab('f-'+k,{label:r},input('f-'+k,{k},st[k]??'','f'))}).join('')+'</div>'}
+ else if(sec.t==='text'){h+=`<label for="f-${sec.k}" class="wide"><span class="small" style="font-weight:400">${sec.hint?'':'Write "None" if nothing applies.'}</span><textarea id="f-${sec.k}" data-src="f" data-k="${sec.k}">${esc(st[sec.k]??'')}</textarea></label>`}
+ else if(sec.t==='grid'){
+  const rows=st[sec.k];
+  h+=rows.map((r,ri)=>{const isFixed=sec.fixed&&ri<sec.fixed.length;
+   const title=isFixed?esc(sec.fixed[ri]):`${esc(sec.row||colH(sec.cols[0]))} ${ri+1}`;
+   return `<div class="row"><h3><span>${title}</span>${isFixed?'':`<button type="button" class="x" data-del="${sec.k}" data-i="${ri}" aria-label="Remove row ${ri+1}">Remove</button>`}</h3><div class="fields">`+
+   sec.cols.map((c,ci)=>{if(isFixed&&ci===0)return '';const id=`g-${sec.k}-${ri}-${ci}`;const spec=typeof c==='string'?{label:c,k:sec.k}:{label:c.d||c.h,opts:c.opts,k:sec.k};return lab(id,spec,input(id,spec,r[ci]??'','g').replace('data-src="g"',`data-src="g" data-r="${ri}" data-c="${ci}"`))}).join('')+'</div></div>'}).join('');
+  h+=`<div class="bar"><button type="button" class="btn" data-add="${sec.k}">Add a row</button>${sec.copy?`<button type="button" class="btn" data-dup="${sec.k}">Add a copy of the last row</button>`:''}</div>`}
+ return h+'</section>';
+}
+
+function render(){
+ $('#pick').innerHTML=['Designs','Intake'].map(g=>`<div class="grp"><b>${g==='Designs'?'Designs, to the Umpire':'Nation intake, to the Intake bot'}</b>${FORMS.filter(f=>f.grp===g).map(f=>`<button class="chip" type="button" data-form="${f.id}" aria-current="${f===cur}">${esc(f.chip)}</button>`).join('')}</div>`).join('');
+ const hdr=[...COMMON.filter(c=>cur.to==='umpire'||c.k!=='turn'),...(cur.extra?[cur.extra]:[])];
+ $('#form').innerHTML=`<section><h2>${esc(cur.code)} ${esc(cur.title||'Design: '+cur.chip.toLowerCase())}</h2><p class="hint">Nation, number and name are shared by every form. Write "None" or "N/A" where something does not apply.</p><div class="fields">`+
+  hdr.map(c=>{const isC=c!==cur.extra;return lab('h-'+c.k,c,input('h-'+c.k,c,isC?common[c.k]??'':st[c.k]??'',isC?'c':'f'))}).join('')+'</div></section>'+cur.secs.map(secHtml).join('');
+ out();
+}
+
+function filled(){
+ const nation=one(common.nation),nn=one(common.nn).padStart(2,'0'),name=cur.name?one(st[cur.name]):'';
+ const md=[];const y=one(common.year);
+ md.push(cur.to==='umpire'?`# ${nation||'<Nation>'}: Form E-1, ${name||'<design name>'}`:`# ${nation||'<Nation>'}: Form ${cur.code}, ${cur.title}`,'');
+ md.push(`**Submitted:** ${one(common.date)}`,'',`**Game year:** ${y}`,'');
+ if(cur.to==='umpire'){md.push(`**Turn:** ${one(common.turn)}`,'',`**Submitted by:** ${one(common.player)}`,'',`**${cur.extra.label}:** ${one(st.category)}`,'',`**Nation number:** ${nn}`,'')}
+ else md.push(`**Submitted by:** ${one(common.player)}`,'',`**Nation number:** ${nn}`,'');
+ cur.secs.forEach((sec,i)=>{md.push(`## ${i+1}. ${sec.h}`,'');
+  if(sec.t==='list'){for(const it of sec.items){
+   if(it.t==='based'){const b=one(st.based),x=one(st.basedx);md.push(`- **Based on:** ${b}${x?` (${x})`:''}`);continue}
+   if(it.t==='cost'){const a=one(st.cost_amt),c=one(st.cost_cur??common.currency),u=one(st.cost_usd);md.push(`- **Unit cost:** ${a} ${a&&c?'in '+c:c}${u?`, about US$${u.replace(/^\$|^US\$/,'')} at the game year's exchange rate`:''}`);continue}
+   let v=sec.k==='x'?'':(it.area?block(st[it.k]):one(st[it.k]));
+   if(it.k==='gtype'&&v==='other')v='other';
+   if(it.suf&&v)v+=it.suf;
+   md.push(v.includes('\n')?`- **${it.out||it.label}:**\n\n${v.split('\n').map(l=>'  '+l).join('\n')}\n`:`- **${it.out||it.label}:** ${v}`)}md.push('')}
+  else if(sec.t==='kv'){const hd=sec.head||['Item','Value'];md.push(`| ${hd[0]} | ${hd[1]} |`,'| --- | --- |',...sec.rows.map((r,j)=>`| ${r} | ${cell(st[sec.k+'.'+j])} |`),'')}
+  else if(sec.t==='text'){md.push(block(st[sec.k])||'None','')}
+  else if(sec.t==='grid'){const rows=st[sec.k].filter((r,ri)=>(sec.fixed&&ri<sec.fixed.length)||r.some(v=>one(v)));
+   md.push(`| ${sec.cols.map(colH).join(' | ')} |`,`| ${sec.cols.map(()=>'---').join(' | ')} |`);
+   if(!rows.length)md.push(`| ${sec.empty||'None'} |${' |'.repeat(sec.cols.length-1)}`);
+   else for(const r of rows)md.push(`| ${sec.cols.map((c,ci)=>cell(r[ci])).join(' | ')} |`);md.push('')}
+ });
+ let text=md.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+ if(cur.to==='umpire')text+=RULING;
+ const fn=cur.to==='umpire'?`${nn}-${slug(nation)||'nation'}-E1-${slug(name)||'design'}.md`:`${nn}-${slug(nation)||'nation'}-${cur.file}.md`;
+ const cmd=cur.to==='umpire'?`@Umpire CASE DESIGN: ${nation||'<nation>'} — ${name||'<design name>'} | source: submissions/${fn}`:`@Intake FORM ${cur.code}${cur.id==='o1-army'?' army':cur.id==='o1-navy'?' navy':''}: ${nation||'<nation>'} | source: submissions/${fn}`;
+ return {text,fn,cmd};
+}
+function missing(){const m=[];for(const c of COMMON)if(c.req&&!one(common[c.k]))m.push('h-'+c.k);if(cur.name&&!one(st[cur.name]))m.push('f-'+cur.name);if(one(common.nn)&&!/^\d{1,2}$/.test(one(common.nn)))m.push('h-nn');return m}
+function out(){
+ const {text,fn,cmd}=filled();
+ $('#md').textContent=text;$('#cmd').textContent=cmd;$('#fname').textContent=fn;
+ $('#to').innerHTML=cur.to==='umpire'?'Send to <strong>the Umpire</strong> (Claude Opus), which rules on the design.':'Send to <strong>the Intake bot</strong> (Claude Haiku), which records it.';
+ const m=missing();document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));m.forEach(id=>document.getElementById(id)?.classList.add('miss'));
+ $('#status').textContent=m.length?`${m.length} required field${m.length>1?'s':''} still empty.`:'';
+}
+
+$('#form').addEventListener('input',e=>{const t=e.target,src=t.dataset.src;if(!src)return;
+ if(src==='c'){common[t.dataset.k]=t.value}
+ else if(src==='f'){st[t.dataset.k]=t.value;if(t.dataset.k==='cost_cur')common.currency=t.value}
+ else if(src==='g'){const r=st[t.dataset.k][+t.dataset.r];r[+t.dataset.c]=t.value}
+ save();out()});
+$('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){st[b.dataset.add].push([])}
+ else if(b.dataset.dup){const a=st[b.dataset.dup];a.push([...(a[a.length-1]||[])])}
+ else if(b.dataset.del){st[b.dataset.del].splice(+b.dataset.i,1)}
+ else return;
+ save();const y=scrollY;render();scrollTo(0,y)});
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(!b)return;location.hash=b.dataset.form});
+function route(){const f=FORMS.find(f=>f.id===location.hash.slice(1))||FORMS[0];if(f!==cur)load(f)}
+addEventListener('hashchange',route);
+async function copy(txt,what){try{await navigator.clipboard.writeText(txt);$('#status').textContent=what+' copied. Paste it into Discord.'}catch(e){const r=document.createRange();r.selectNodeContents(what==='Form'?$('#md'):$('#cmd'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#status').textContent='Copying was blocked here, so the text is selected: press Ctrl+C or ⌘C.'}}
+$('#copyMd').addEventListener('click',()=>copy(filled().text,'Form'));
+$('#copyCmd').addEventListener('click',()=>copy(filled().cmd,'Bot message'));
+let armed=0;
+$('#clear').addEventListener('click',e=>{if(!armed){armed=1;e.target.textContent='Click again to clear';setTimeout(()=>{armed=0;e.target.textContent='Clear this form'},4000);return}
+ armed=0;e.target.textContent='Clear this form';st=fresh(cur);save();render();$('#status').textContent='Form cleared. Nation and player details were kept.'});
+route();
+}
+</script>
+</body>
+</html>
