@@ -1,0 +1,189 @@
+{
+  "seed": 1910,
+  "size": [
+    2000,
+    1000
+  ],
+  "latitude_by_row": {
+    "rows": [
+      0,
+      380,
+      720,
+      800,
+      870,
+      1000
+    ],
+    "degrees": [
+      72,
+      0,
+      -36,
+      -52,
+      -64,
+      -90
+    ]
+  },
+  "biomes": [
+    {
+      "id": 0,
+      "name": "Ocean",
+      "rgb": [
+        62,
+        98,
+        140
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Ice sheet",
+      "rgb": [
+        240,
+        244,
+        248
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Tundra",
+      "rgb": [
+        178,
+        186,
+        160
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Boreal forest (taiga)",
+      "rgb": [
+        74,
+        110,
+        82
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Cold steppe",
+      "rgb": [
+        186,
+        180,
+        136
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Temperate forest",
+      "rgb": [
+        88,
+        140,
+        72
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Temperate grassland",
+      "rgb": [
+        172,
+        188,
+        110
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Mediterranean scrub",
+      "rgb": [
+        164,
+        166,
+        92
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Desert",
+      "rgb": [
+        226,
+        204,
+        150
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Savanna",
+      "rgb": [
+        200,
+        186,
+        104
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Subtropical forest",
+      "rgb": [
+        98,
+        152,
+        76
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Tropical rainforest",
+      "rgb": [
+        40,
+        112,
+        52
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Wetland",
+      "rgb": [
+        96,
+        140,
+        120
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Mountains",
+      "rgb": [
+        140,
+        124,
+        108
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Snow-capped peaks",
+      "rgb": [
+        226,
+        226,
+        230
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Lake",
+      "rgb": [
+        88,
+        136,
+        182
+      ]
+    }
+  ],
+  "land_share_percent": {
+    "Ice sheet": 28.6,
+    "Tundra": 6.9,
+    "Boreal forest (taiga)": 8.9,
+    "Cold steppe": 0.0,
+    "Temperate forest": 10.7,
+    "Temperate grassland": 13.2,
+    "Mediterranean scrub": 6.4,
+    "Desert": 0.8,
+    "Savanna": 7.4,
+    "Subtropical forest": 9.1,
+    "Tropical rainforest": 4.6,
+    "Wetland": 0.0,
+    "Mountains": 2.8,
+    "Snow-capped peaks": 0.7
+  },
+  "max_elevation_m": 4820,
+  "rivers_drawn": 310
+}
