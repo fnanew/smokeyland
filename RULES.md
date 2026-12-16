@@ -1,6 +1,6 @@
 # Smoklen x Mathy: core rules
 
-Adapted for the 1894 game on 2026-12-15 from the 1945 rules. The game master can change any of it; the GM's word overrides this file.
+Adapted for the 1910 game on 2026-12-15 from the 1945 rules. The game master can change any of it; the GM's word overrides this file.
 
 ## Roles
 - **Game master (GM):** sets and changes the rules and has the final say.
@@ -8,11 +8,11 @@ Adapted for the 1894 game on 2026-12-15 from the 1945 rules. The game master can
 - **Intake bot (Claude Haiku):** takes in player commands, checks them, looks things up, and passes design and battle cases to the Umpire. What it forwards is a case to judge, not a ruling or a rule change.
 
 ## Calendar
-- The game year (for example "1894") is the in-game calendar, and it sets the technology level. The technology advances with the calendar: in 1895 the standard is 1895 technology, and so on. The game starts in 1894.
+- The game year (for example "1910") is the in-game calendar, and it sets the technology level. The technology advances with the calendar: in 1911 the standard is 1911 technology, and so on. The game starts in 1910.
 - One turn is three months, so one year has 4 turns.
 
 ## Technology: the standard of the current year
-Every design must be buildable with the technology of the current game year (1894 at the start). Each new game year raises the standard, so designs that were rejected or in research may become buildable later.
+Every design must be buildable with the technology of the current game year (1910 at the start). Each new game year raises the standard, so designs that were rejected or in research may become buildable later.
 
 | Ruling | Meaning | Examples |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Designs must also be consistent with themselves and with the nation:
 ## Economy
 - **Budget = GDP × tax rate, set for each game year.** Players set their own tax rate; 15–35% is normal. Each nation's fiscal policy (tax rate and the budget it produces) is recorded for every game year and can change from one year to the next.
 - **Per-turn budget = yearly budget ÷ 4.**
-- **Money:** each nation has its own currency, and its budgets, costs and prices are stated in that currency. US dollars are only a reference for comparing nations, converted at that game year's exchange rate. GDP, tax rates, exchange rates and starting budgets are recorded in `world/economy-1894.md`, with a section added for each new game year.
+- **Money:** each nation has its own currency, and its budgets, costs and prices are stated in that currency. US dollars are only a reference for comparing nations, converted at that game year's exchange rate. GDP, tax rates, exchange rates and starting budgets are recorded in `world/economy-1910.md`, with a section added for each new game year.
 - **Build costs** are spread across the build time, turn by turn.
 
 ## Battles

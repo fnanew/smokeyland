@@ -16,9 +16,9 @@ These forms set up a nation's record. They go to the Intake bot, not the Umpire.
 
 | Form | File in `forms/intake/` | Use it for |
 | --- | --- | --- |
-| N-1 | `N1-nation-introduction.md` | Nation name, leadership, people, history, foreign relations |
+| N-1 | `N1-nation-introduction.md` | Nation name, leadership, people, history |
 | G-1 | `G1-government.md` | Type of government, head of state, legislature, limits on power |
-| F-1 | `F1-economy-and-currency.md` | Currency, GDP, fiscal policy for each game year, public spending, trade |
+| F-1 | `F1-economy-and-currency.md` | Currency name, symbol, backing and monetary regulator |
 | I-1 | `I1-industrial-base.md` | Shipyards, factories, raw materials, power, transport, skilled labour |
 | O-1 army | `O1-army-organisation.md` | Army ranks, unit types, and every company in service |
 | O-1 navy | `O1-navy-organisation.md` | Navy commands, ship classes, naval aviation, shore establishments |
@@ -39,7 +39,7 @@ The army form is organised down to company level. Each company row shows its bat
 
 - **Game year:** the year of the submission sets the technology standard (see `RULES.md`). Designs must use what existed by that year.
 - **Turn:** one turn is three months, so there are four turns a year. Give build times in turns.
-- **Money:** give each cost in the nation's own currency, with a US dollar reference at that game year's exchange rate. Rates are in `world/economy-1894.md`.
+- **Money:** give each cost in the nation's own currency, with a US dollar reference at that game year's exchange rate. Rates are in `world/economy-1910.md`.
 - **Dimensions:** metric units with imperial in brackets for ships, for example 152 mm (6 in).
 
 ## Images

@@ -39,7 +39,7 @@ Add rows as needed. Write "None" if there are no images.
 
 ## 4. Technology claim
 
-Name the closest real design available by the current game year, and say what in this design goes beyond it.
+Is there a real-life equivalent, or real-life equipment this design is based on? If so, name it. If not, write "None".
 
 ## 5. Cost
 

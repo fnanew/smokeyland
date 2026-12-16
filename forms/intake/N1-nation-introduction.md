@@ -49,21 +49,8 @@ Full government detail goes in form G-1.
 
 ## 5. History in brief
 
-Five to ten lines on how the nation got to 1894, starting from the last major events it has lived through.
+Five to ten lines on how the nation got to 1910, starting from the last major events it has lived through.
 
-## 6. Foreign relations
-
-| Nation | Relationship (ally, friend, neutral, rival, enemy) | Basis (treaty, trade, border, grievance) |
-| --- | --- | --- |
-| | | |
-
-Note any treaties in force. The Intake bot checks these against the files in `diplomacy/`.
-
-## 7. Goals and fears
-
-- **Aims for the next ten years:**
-- **Biggest worry:**
-
-## 8. Notes
+## 6. Notes
 
 Anything else the GM or Intake bot should know.
