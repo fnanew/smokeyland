@@ -1,0 +1,30 @@
+# Nations (1910)
+
+![Nations](world-1910-nations.png)
+
+The GM's numbered nation map (`nations-numbered-source.png`) coloured and drawn over the terrain. The hatched land in the far south of the source map is shown as unclaimed.
+
+## Named nations
+
+| # | Name |
+|---|---|
+| 20 | Koingrad |
+
+The other 30 nations are still shown by number.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `world-1910-nations.png` | Political map with terrain shading, rivers and labels, 4000 × 2110. Post this in Discord. |
+| `world-1910-nation-ids.png` | 2000 × 1000 raster that lines up with the terrain layers. Pixel value is the nation number, 0 is sea and 255 is unclaimed. |
+| `world-1910-nations.json` | Per nation: name, map colour, share of all land, how many separate pieces (islands), and land neighbours. |
+| `nations-config.json` | Nation names and where each number sits on the source map. Edit names here. |
+| `nations-numbered-source.png` | The GM's original numbered map. |
+
+## Naming a nation or redrawing borders
+
+1. Set `"name"` for the nation in `nations-config.json`, or replace `nations-numbered-source.png` with an updated map drawn the same way.
+2. Run `python3 map/tools/render_nations.py` (needs numpy, scipy and pillow, and the terrain layers in `map/terrain`).
+
+Small islands that were too small to carry a number go to the nation whose number sits nearest to them. Unnumbered islands far from any nation stay unclaimed.

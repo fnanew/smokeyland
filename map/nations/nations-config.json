@@ -1,0 +1,396 @@
+{
+ "source": "map/nations/nations-numbered-source.png",
+ "source_to_world": {
+  "note": "world 4000x2000 pixel (x,y) = source (x+2, y+24)",
+  "dx": 2,
+  "dy": 24
+ },
+ "nations": [
+  {
+   "id": 1,
+   "name": null,
+   "label_points": [
+    [
+     1230,
+     608
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "name": null,
+   "label_points": [
+    [
+     1343,
+     724
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "name": null,
+   "label_points": [
+    [
+     1602,
+     658
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "name": null,
+   "label_points": [
+    [
+     1725,
+     786
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "name": null,
+   "label_points": [
+    [
+     1126,
+     840
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "name": null,
+   "label_points": [
+    [
+     1270,
+     972
+    ],
+    [
+     1134,
+     1024
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "name": null,
+   "label_points": [
+    [
+     1434,
+     884
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "name": null,
+   "label_points": [
+    [
+     1668,
+     945
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "name": null,
+   "label_points": [
+    [
+     1540,
+     1055
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "name": null,
+   "label_points": [
+    [
+     1396,
+     1213
+    ],
+    [
+     1382,
+     1366
+    ],
+    [
+     1489,
+     1393
+    ],
+    [
+     1427,
+     1467
+    ]
+   ]
+  },
+  {
+   "id": 11,
+   "name": null,
+   "label_points": [
+    [
+     1253,
+     1150
+    ]
+   ]
+  },
+  {
+   "id": 12,
+   "name": null,
+   "label_points": [
+    [
+     845,
+     1205
+    ],
+    [
+     837,
+     1369
+    ],
+    [
+     930,
+     1473
+    ],
+    [
+     1105,
+     1459
+    ],
+    [
+     1187,
+     1475
+    ]
+   ]
+  },
+  {
+   "id": 13,
+   "name": null,
+   "label_points": [
+    [
+     966,
+     1701
+    ]
+   ]
+  },
+  {
+   "id": 14,
+   "name": null,
+   "label_points": [
+    [
+     1334,
+     1719
+    ]
+   ]
+  },
+  {
+   "id": 15,
+   "name": null,
+   "label_points": [
+    [
+     2109,
+     947
+    ],
+    [
+     2290,
+     1079
+    ]
+   ]
+  },
+  {
+   "id": 16,
+   "name": null,
+   "label_points": [
+    [
+     2241,
+     1386
+    ]
+   ]
+  },
+  {
+   "id": 17,
+   "name": null,
+   "label_points": [
+    [
+     2364,
+     1295
+    ],
+    [
+     2429,
+     1148
+    ]
+   ]
+  },
+  {
+   "id": 18,
+   "name": null,
+   "label_points": [
+    [
+     2412,
+     1442
+    ]
+   ]
+  },
+  {
+   "id": 19,
+   "name": null,
+   "label_points": [
+    [
+     2567,
+     1459
+    ]
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Koingrad",
+   "label_points": [
+    [
+     2770,
+     1445
+    ]
+   ]
+  },
+  {
+   "id": 21,
+   "name": null,
+   "label_points": [
+    [
+     2974,
+     1343
+    ],
+    [
+     2855,
+     1128
+    ]
+   ]
+  },
+  {
+   "id": 22,
+   "name": null,
+   "label_points": [
+    [
+     2624,
+     1123
+    ],
+    [
+     2700,
+     1088
+    ],
+    [
+     2760,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": 23,
+   "name": null,
+   "label_points": [
+    [
+     3102,
+     1314
+    ],
+    [
+     3265,
+     1202
+    ]
+   ]
+  },
+  {
+   "id": 24,
+   "name": null,
+   "label_points": [
+    [
+     3325,
+     1308
+    ],
+    [
+     3407,
+     1063
+    ],
+    [
+     3384,
+     1094
+    ],
+    [
+     3491,
+     1120
+    ],
+    [
+     3514,
+     1168
+    ],
+    [
+     3543,
+     1275
+    ]
+   ]
+  },
+  {
+   "id": 25,
+   "name": null,
+   "label_points": [
+    [
+     2787,
+     754
+    ]
+   ]
+  },
+  {
+   "id": 26,
+   "name": null,
+   "label_points": [
+    [
+     3096,
+     1588
+    ]
+   ]
+  },
+  {
+   "id": 27,
+   "name": null,
+   "label_points": [
+    [
+     2928,
+     1602
+    ]
+   ]
+  },
+  {
+   "id": 28,
+   "name": null,
+   "label_points": [
+    [
+     2835,
+     1515
+    ]
+   ]
+  },
+  {
+   "id": 29,
+   "name": null,
+   "label_points": [
+    [
+     2677,
+     1617
+    ]
+   ]
+  },
+  {
+   "id": 30,
+   "name": null,
+   "label_points": [
+    [
+     2484,
+     1645
+    ]
+   ]
+  },
+  {
+   "id": 31,
+   "name": null,
+   "label_points": [
+    [
+     2366,
+     1673
+    ]
+   ]
+  }
+ ]
+}

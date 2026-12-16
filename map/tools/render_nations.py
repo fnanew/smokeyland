@@ -1,0 +1,212 @@
+"""Render the political (nation) map of the 1910 world over the terrain.
+
+Reads the numbered nation map drawn by the GM, the nation config (ids, names,
+label points) and the terrain layers, and writes a coloured political map plus
+data layers the bots can use.
+
+    python3 map/tools/render_nations.py
+
+Edit map/nations/nations-config.json to name nations, then run it again.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
+
+sys.path.insert(0, os.path.dirname(__file__))
+from generate_terrain import load_masks  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+CFG = os.path.join(ROOT, 'nations', 'nations-config.json')
+OUT = os.path.join(ROOT, 'nations')
+TER = os.path.join(ROOT, 'terrain')
+
+PALETTE = [  # muted atlas colours; Koingrad gets its own highlight
+    (214, 160, 140), (170, 196, 142), (150, 178, 210), (222, 200, 128), (190, 160, 200),
+    (140, 196, 186), (226, 176, 112), (182, 182, 150), (208, 150, 170), (126, 170, 150),
+]
+HIGHLIGHT = {20: (196, 52, 58)}
+UNCLAIMED = (232, 236, 240)
+SEA = (74, 108, 146)
+BG = (12, 14, 20)
+
+
+def main():
+    cfg = json.load(open(CFG))
+    names = {n['id']: n.get('name') for n in cfg['nations']}
+
+    # ---- segment the GM's numbered map
+    src = np.array(Image.open(os.path.join(ROOT, '..', cfg['source'])).convert('RGB')).astype(int)
+    r, g, b = src[..., 0], src[..., 1], src[..., 2]
+    gray = (abs(r - g) < 20) & (abs(g - b) < 20) & (r > 100)
+    lab, n = ndi.label(gray)
+    comp = np.zeros(n + 1, int)
+    for nat in cfg['nations']:
+        for x, y in nat['label_points']:
+            win = lab[max(0, y - 40):y + 40, max(0, x - 40):x + 40]
+            ids, cnt = np.unique(win[win > 0], return_counts=True)
+            if len(ids):
+                comp[ids[np.argmax(cnt)]] = nat['id']
+    src_nat = comp[lab]
+
+    # ---- move onto the 2x world grid (4000 x 2000)
+    inside, land, ocean, lake = load_masks(os.path.join(ROOT, 'world-1894.webp'))
+    H, W = land.shape
+    S = 2
+    H2, W2 = H * S, W * S
+    dx, dy = cfg['source_to_world']['dx'], cfg['source_to_world']['dy']
+    nat = np.zeros((H2, W2), int)
+    ys, xs = np.mgrid[0:H2, 0:W2]
+    sy, sx = ys - dy, xs - dx
+    ok = (sy >= 0) & (sy < src_nat.shape[0]) & (sx >= 0) & (sx < src_nat.shape[1])
+    nat[ok] = src_nat[sy[ok], sx[ok]]
+    landS = np.array(Image.fromarray(land.astype(np.uint8) * 255).resize((W2, H2), Image.BILINEAR)) > 127
+    lakeS = np.array(Image.fromarray(lake.astype(np.uint8) * 255).resize((W2, H2), Image.BILINEAR)) > 127
+    insideS = np.array(Image.fromarray(inside.astype(np.uint8) * 255).resize((W2, H2), Image.NEAREST)) > 127
+    nat[~landS] = 0
+    # fill border lines and slivers from the nearest nation; far land is unclaimed
+    dist, (iy, ix) = ndi.distance_transform_edt(nat == 0, return_indices=True)
+    fill = landS & (nat == 0) & (dist < 40)
+    nat[fill] = nat[iy[fill], ix[fill]]
+    # islands the GM map shows too small to read: give each whole island to the
+    # nation whose label sits on or near it, else to a nation right next to it
+    pts = np.array([(y + dy, x + dx, nat_['id']) for nat_ in cfg['nations'] for x, y in nat_['label_points']])
+    il, ni = ndi.label(landS, structure=np.ones((3, 3)))
+    has_nat = np.zeros(ni + 1, bool)
+    has_nat[np.unique(il[nat > 0])] = True
+    near_nat = landS & (dist < 80)
+    for c in np.where(~has_nat[1:])[0] + 1:
+        ys_, xs_ = np.where(il == c)
+        if len(ys_) > 20000:
+            continue  # large unlabelled land (the polar continent) stays unclaimed
+        cy, cx = ys_.mean(), xs_.mean()
+        dd = np.hypot(pts[:, 0] - cy, pts[:, 1] - cx)
+        if dd.min() < 150:
+            nat[il == c] = pts[np.argmin(dd), 2]
+        elif near_nat[ys_, xs_].any():
+            k = np.argmin(dist[ys_, xs_])
+            nat[il == c] = nat[iy[ys_[k], xs_[k]], ix[ys_[k], xs_[k]]]
+    nat[landS & (nat == 0)] = -1
+    # smooth jaggies: majority vote in a small window, land only
+    ids = sorted(k for k in np.unique(nat) if k > 0)
+    score = np.full((H2, W2), -1.0); best = nat.copy()
+    for k in ids:
+        f = ndi.uniform_filter((nat == k).astype(float), 5)
+        upd = landS & (f > score) & (nat != -1)
+        best[upd] = k; score[upd] = f[upd]
+    nat = np.where(landS & (nat != -1), best, nat)
+
+    # ---- colours: greedy graph colouring so neighbours differ
+    adj = {k: set() for k in ids}
+    for k in ids:
+        ring = ndi.binary_dilation(nat == k, iterations=3) & (nat > 0) & (nat != k)
+        for j in np.unique(nat[ring]):
+            adj[k].add(int(j))
+    colour = {}
+    for k in sorted(ids, key=lambda k: -len(adj[k])):
+        if k in HIGHLIGHT:
+            colour[k] = HIGHLIGHT[k]; continue
+        used = {colour.get(j) for j in adj[k]}
+        colour[k] = next(c for c in PALETTE if c not in used)
+
+    # ---- terrain shading
+    elev = np.array(Image.open(os.path.join(TER, 'world-1910-elevation-m.png'))).astype(float)
+    es = ndi.gaussian_filter(elev, 1.5)
+    gy, gx = np.gradient(es)
+    nx, ny = -gx / 450.0, -gy / 450.0
+    shade = (nx * -0.6 + ny * -0.6 + 0.55) / (np.sqrt(nx ** 2 + ny ** 2 + 1) * np.sqrt(0.6 ** 2 * 2 + 0.55 ** 2))
+    shade = shade / np.median(shade[land])
+    shadeS = np.array(Image.fromarray(np.clip(shade * 100, 0, 255).astype(np.uint8)).resize((W2, H2), Image.BICUBIC)) / 100.0
+    shadeS = np.clip(shadeS, 0.75, 1.15)
+
+    col = np.zeros((H2, W2, 3))
+    col[:] = SEA
+    for k in ids:
+        col[nat == k] = colour[k]
+    col[nat == -1] = UNCLAIMED
+    col = np.where(landS[..., None], col * shadeS[..., None], col)
+    col[lakeS] = (110, 150, 190)
+    col[~insideS] = BG
+    img = np.clip(col, 0, 255).astype(np.uint8)
+
+    # rivers (faint)
+    riv = np.array(Image.open(os.path.join(TER, 'world-1910-rivers.png')).resize((W2, H2), Image.BILINEAR)) > 40
+    riv = ndi.binary_dilation(riv) & landS
+    img[riv] = (img[riv] * 0.55 + np.array([60, 100, 160]) * 0.45).astype(np.uint8)
+
+    # borders and coast
+    border = np.zeros((H2, W2), bool)
+    for ax in (0, 1):
+        d = np.diff(nat, axis=ax) != 0
+        both = (np.take(nat, range(nat.shape[ax] - 1), axis=ax) != 0) & (np.take(nat, range(1, nat.shape[ax]), axis=ax) != 0)
+        e = d & both
+        if ax == 0:
+            border[:-1] |= e; border[1:] |= e
+        else:
+            border[:, :-1] |= e; border[:, 1:] |= e
+    coast = (landS | lakeS) ^ ndi.binary_erosion(landS | lakeS)
+    img[coast] = (img[coast] * 0.3).astype(np.uint8)
+    img[border] = (40, 34, 30)
+    out = Image.fromarray(img)
+    d = ImageDraw.Draw(out)
+    try:
+        f_num = ImageFont.truetype('DejaVuSans-Bold.ttf', 30)
+        f_name = ImageFont.truetype('DejaVuSerif-Bold.ttf', 40)
+        f_small = ImageFont.truetype('DejaVuSans-Bold.ttf', 22)
+        f_leg = ImageFont.truetype('DejaVuSans.ttf', 26)
+        f_title = ImageFont.truetype('DejaVuSans-Bold.ttf', 30)
+    except OSError:
+        f_num = f_name = f_small = f_leg = f_title = ImageFont.load_default()
+
+    # labels at the most interior point of each nation's largest piece
+    data = []
+    land_px = int((nat != 0).sum())
+    for k in ids:
+        m = nat == k
+        pl, pn = ndi.label(m)
+        sizes = ndi.sum(m, pl, range(1, pn + 1))
+        main_piece = pl == (np.argmax(sizes) + 1)
+        dt = ndi.distance_transform_edt(main_piece)
+        cy, cx = np.unravel_index(np.argmax(dt), dt.shape)
+        name = names.get(k)
+        if name:
+            for txt, font, oy in ((name, f_name, -12), (f'({k})', f_small, 28)):
+                tw = d.textlength(txt, font=font)
+                d.text((cx - tw / 2, cy + oy - 20), txt, font=font, fill=(255, 255, 255), stroke_width=3, stroke_fill=(40, 20, 20))
+        else:
+            txt = str(k)
+            tw = d.textlength(txt, font=f_num)
+            d.text((cx - tw / 2, cy - 17), txt, font=f_num, fill=(30, 30, 30), stroke_width=3, stroke_fill=(250, 250, 245))
+        data.append({
+            'id': int(k), 'name': name, 'rgb': [int(v) for v in colour[k]],
+            'label_xy_world_2000': [int(cx // S), int(cy // S)],
+            'land_share_percent': round(100 * int(m.sum()) / land_px, 2),
+            'pieces': int(pn),
+            'land_neighbours': sorted(adj[k]),
+        })
+
+    # legend strip
+    leg_h = 110
+    full = Image.new('RGB', (W2, H2 + leg_h), BG)
+    full.paste(out, (0, 0))
+    d2 = ImageDraw.Draw(full)
+    d2.text((40, H2 + 14), 'World of 1910: nations', fill=(235, 235, 235), font=f_title)
+    items = [(HIGHLIGHT[20], 'Koingrad (20)'), (PALETTE[0], 'Other nations, by number'), (UNCLAIMED, 'Unclaimed'), ((60, 100, 160), 'Rivers')]
+    x = 40
+    for c, t in items:
+        d2.rectangle([x, H2 + 62, x + 30, H2 + 88], fill=c, outline=(200, 200, 200))
+        d2.text((x + 42, H2 + 60), t, fill=(220, 220, 220), font=f_leg)
+        x += 90 + int(d2.textlength(t, font=f_leg))
+    full.save(os.path.join(OUT, 'world-1910-nations.png'), optimize=True)
+
+    # data: 2000 x 1000 index raster (0 sea, 255 unclaimed, else nation id)
+    small = nat[::S, ::S].copy()
+    small = np.where(small == -1, 255, small).astype(np.uint8)
+    Image.fromarray(small).save(os.path.join(OUT, 'world-1910-nation-ids.png'))
+    json.dump({'nations': data, 'id_raster': 'world-1910-nation-ids.png (0 sea, 255 unclaimed, otherwise nation id)'},
+              open(os.path.join(OUT, 'world-1910-nations.json'), 'w'), indent=1)
+    print(len(ids), 'nations;', 'unclaimed share', round(100 * (nat == -1).sum() / land_px, 1))
+
+
+if __name__ == '__main__':
+    main()
