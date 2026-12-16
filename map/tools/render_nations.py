@@ -21,14 +21,44 @@ CFG = os.path.join(ROOT, 'nations', 'nations-config.json')
 OUT = os.path.join(ROOT, 'nations')
 TER = os.path.join(ROOT, 'terrain')
 
-PALETTE = [  # muted atlas colours; Koingrad gets its own highlight
-    (214, 160, 140), (170, 196, 142), (150, 178, 210), (222, 200, 128), (190, 160, 200),
-    (140, 196, 186), (226, 176, 112), (182, 182, 150), (208, 150, 170), (126, 170, 150),
-]
 HIGHLIGHT = {20: (196, 52, 58)}
 UNCLAIMED = (232, 236, 240)
 SEA = (74, 108, 146)
 BG = (12, 14, 20)
+
+
+def cdist(a, b):
+    """Perceptual-ish RGB distance (redmean)."""
+    r = (a[0] + b[0]) / 2
+    d = [a[i] - b[i] for i in range(3)]
+    return ((2 + r / 256) * d[0] ** 2 + 4 * d[1] ** 2 + (2 + (255 - r) / 256) * d[2] ** 2) ** 0.5
+
+
+def assign_colours(ids, adj):
+    import colorsys
+    pool = []
+    for i in range(240):
+        h = (i * 0.618033988749895) % 1.0
+        light = (0.72, 0.52, 0.82, 0.40, 0.62)[i % 5]
+        sat = (0.65, 0.80, 0.50, 0.70)[(i // 5) % 4]
+        rgb = tuple(int(round(v * 255)) for v in colorsys.hls_to_rgb(h, light, sat))
+        pool.append(rgb)
+    fixed = dict(HIGHLIGHT)
+    avoid = [SEA, UNCLAIMED, (60, 100, 160)] + list(fixed.values())
+    pool = [c for c in pool if min(cdist(c, v) for v in avoid) > 110]
+    colour = dict(fixed)
+    for k in sorted(ids, key=lambda k: (-len(adj[k]), k)):
+        if k in colour:
+            continue
+        def score(c):
+            others = [v for j, v in colour.items() if j != k]
+            near = [colour[j] for j in adj[k] if j in colour]
+            s_all = min((cdist(c, v) for v in others), default=999)
+            s_nb = min((cdist(c, v) for v in near), default=999)
+            return min(s_all, s_nb / 1.6)
+        best = max((c for c in pool if c not in colour.values()), key=score)
+        colour[k] = best
+    return colour
 
 
 def main():
@@ -96,18 +126,13 @@ def main():
         best[upd] = k; score[upd] = f[upd]
     nat = np.where(landS & (nat != -1), best, nat)
 
-    # ---- colours: greedy graph colouring so neighbours differ
+    # ---- colours: one distinct colour per nation, neighbours as far apart as possible
     adj = {k: set() for k in ids}
     for k in ids:
         ring = ndi.binary_dilation(nat == k, iterations=3) & (nat > 0) & (nat != k)
         for j in np.unique(nat[ring]):
             adj[k].add(int(j))
-    colour = {}
-    for k in sorted(ids, key=lambda k: -len(adj[k])):
-        if k in HIGHLIGHT:
-            colour[k] = HIGHLIGHT[k]; continue
-        used = {colour.get(j) for j in adj[k]}
-        colour[k] = next(c for c in PALETTE if c not in used)
+    colour = assign_colours(ids, adj)
 
     # ---- terrain shading
     elev = np.array(Image.open(os.path.join(TER, 'world-1910-elevation-m.png'))).astype(float)
@@ -185,18 +210,22 @@ def main():
             'land_neighbours': sorted(adj[k]),
         })
 
-    # legend strip
-    leg_h = 110
+    # legend strip: one numbered swatch per nation
+    per_row = 12
+    entries = [(colour[k], f'{k}' + (f'  {names[k]}' if names.get(k) else '')) for k in ids]
+    entries += [(UNCLAIMED, 'Unclaimed'), ((60, 100, 160), 'Rivers')]
+    rows = (len(entries) + per_row - 1) // per_row
+    leg_h = 70 + rows * 44
     full = Image.new('RGB', (W2, H2 + leg_h), BG)
     full.paste(out, (0, 0))
     d2 = ImageDraw.Draw(full)
     d2.text((40, H2 + 14), 'World of 1910: nations', fill=(235, 235, 235), font=f_title)
-    items = [(HIGHLIGHT[20], 'Koingrad (20)'), (PALETTE[0], 'Other nations, by number'), (UNCLAIMED, 'Unclaimed'), ((60, 100, 160), 'Rivers')]
-    x = 40
-    for c, t in items:
-        d2.rectangle([x, H2 + 62, x + 30, H2 + 88], fill=c, outline=(200, 200, 200))
-        d2.text((x + 42, H2 + 60), t, fill=(220, 220, 220), font=f_leg)
-        x += 90 + int(d2.textlength(t, font=f_leg))
+    cw = (W2 - 80) // per_row
+    for i, (c, t) in enumerate(entries):
+        x = 40 + (i % per_row) * cw
+        y = H2 + 62 + (i // per_row) * 44
+        d2.rectangle([x, y, x + 46, y + 30], fill=c, outline=(200, 200, 200))
+        d2.text((x + 58, y), t, fill=(220, 220, 220), font=f_leg)
     full.save(os.path.join(OUT, 'world-1910-nations.png'), optimize=True)
 
     # data: 2000 x 1000 index raster (0 sea, 255 unclaimed, else nation id)
