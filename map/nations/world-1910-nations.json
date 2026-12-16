@@ -1,0 +1,604 @@
+{
+ "nations": [
+  {
+   "id": 1,
+   "name": null,
+   "rgb": [
+    20,
+    184,
+    153
+   ],
+   "label_xy_world_2000": [
+    627,
+    318
+   ],
+   "land_share_percent": 3.14,
+   "pieces": 1,
+   "land_neighbours": [
+    2,
+    5
+   ]
+  },
+  {
+   "id": 2,
+   "name": null,
+   "rgb": [
+    212,
+    81,
+    236
+   ],
+   "label_xy_world_2000": [
+    683,
+    380
+   ],
+   "land_share_percent": 1.84,
+   "pieces": 1,
+   "land_neighbours": [
+    1,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": 3,
+   "name": null,
+   "rgb": [
+    95,
+    221,
+    175
+   ],
+   "label_xy_world_2000": [
+    807,
+    340
+   ],
+   "land_share_percent": 2.28,
+   "pieces": 1,
+   "land_neighbours": [
+    4,
+    7
+   ]
+  },
+  {
+   "id": 4,
+   "name": null,
+   "rgb": [
+    51,
+    153,
+    89
+   ],
+   "label_xy_world_2000": [
+    859,
+    425
+   ],
+   "land_share_percent": 3.17,
+   "pieces": 1,
+   "land_neighbours": [
+    3,
+    7,
+    8
+   ]
+  },
+  {
+   "id": 5,
+   "name": null,
+   "rgb": [
+    153,
+    207,
+    110
+   ],
+   "label_xy_world_2000": [
+    572,
+    433
+   ],
+   "land_share_percent": 3.4,
+   "pieces": 1,
+   "land_neighbours": [
+    1,
+    2,
+    6
+   ]
+  },
+  {
+   "id": 6,
+   "name": null,
+   "rgb": [
+    35,
+    217,
+    231
+   ],
+   "label_xy_world_2000": [
+    641,
+    514
+   ],
+   "land_share_percent": 4.13,
+   "pieces": 2,
+   "land_neighbours": [
+    2,
+    5,
+    7,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "id": 7,
+   "name": null,
+   "rgb": [
+    231,
+    212,
+    35
+   ],
+   "label_xy_world_2000": [
+    752,
+    433
+   ],
+   "land_share_percent": 4.11,
+   "pieces": 1,
+   "land_neighbours": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "id": 8,
+   "name": null,
+   "rgb": [
+    159,
+    36,
+    168
+   ],
+   "label_xy_world_2000": [
+    898,
+    498
+   ],
+   "land_share_percent": 2.53,
+   "pieces": 1,
+   "land_neighbours": [
+    4,
+    7,
+    9
+   ]
+  },
+  {
+   "id": 9,
+   "name": null,
+   "rgb": [
+    246,
+    172,
+    238
+   ],
+   "label_xy_world_2000": [
+    769,
+    539
+   ],
+   "land_share_percent": 3.58,
+   "pieces": 3,
+   "land_neighbours": [
+    6,
+    7,
+    8,
+    10
+   ]
+  },
+  {
+   "id": 10,
+   "name": null,
+   "rgb": [
+    237,
+    241,
+    126
+   ],
+   "label_xy_world_2000": [
+    703,
+    613
+   ],
+   "land_share_percent": 1.74,
+   "pieces": 4,
+   "land_neighbours": [
+    6,
+    9,
+    11
+   ]
+  },
+  {
+   "id": 11,
+   "name": null,
+   "rgb": [
+    136,
+    81,
+    236
+   ],
+   "label_xy_world_2000": [
+    624,
+    586
+   ],
+   "land_share_percent": 1.75,
+   "pieces": 1,
+   "land_neighbours": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": 12,
+   "name": null,
+   "rgb": [
+    126,
+    218,
+    241
+   ],
+   "label_xy_world_2000": [
+    472,
+    754
+   ],
+   "land_share_percent": 2.68,
+   "pieces": 10,
+   "land_neighbours": []
+  },
+  {
+   "id": 13,
+   "name": null,
+   "rgb": [
+    69,
+    173,
+    31
+   ],
+   "label_xy_world_2000": [
+    472,
+    846
+   ],
+   "land_share_percent": 3.25,
+   "pieces": 1,
+   "land_neighbours": []
+  },
+  {
+   "id": 14,
+   "name": null,
+   "rgb": [
+    231,
+    116,
+    35
+   ],
+   "label_xy_world_2000": [
+    757,
+    891
+   ],
+   "land_share_percent": 9.61,
+   "pieces": 2,
+   "land_neighbours": []
+  },
+  {
+   "id": 15,
+   "name": null,
+   "rgb": [
+    81,
+    178,
+    236
+   ],
+   "label_xy_world_2000": [
+    1056,
+    477
+   ],
+   "land_share_percent": 1.83,
+   "pieces": 3,
+   "land_neighbours": []
+  },
+  {
+   "id": 16,
+   "name": null,
+   "rgb": [
+    153,
+    231,
+    35
+   ],
+   "label_xy_world_2000": [
+    1138,
+    715
+   ],
+   "land_share_percent": 2.24,
+   "pieces": 2,
+   "land_neighbours": [
+    17,
+    18
+   ]
+  },
+  {
+   "id": 17,
+   "name": null,
+   "rgb": [
+    231,
+    35,
+    185
+   ],
+   "label_xy_world_2000": [
+    1170,
+    635
+   ],
+   "land_share_percent": 2.24,
+   "pieces": 3,
+   "land_neighbours": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": 18,
+   "name": null,
+   "rgb": [
+    45,
+    35,
+    231
+   ],
+   "label_xy_world_2000": [
+    1219,
+    728
+   ],
+   "land_share_percent": 1.51,
+   "pieces": 1,
+   "land_neighbours": [
+    16,
+    17,
+    19,
+    30,
+    31
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Matterhorn",
+   "rgb": [
+    172,
+    246,
+    205
+   ],
+   "label_xy_world_2000": [
+    1256,
+    680
+   ],
+   "land_share_percent": 1.71,
+   "pieces": 2,
+   "land_neighbours": [
+    18,
+    20,
+    29,
+    30
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Koingrad",
+   "rgb": [
+    196,
+    52,
+    58
+   ],
+   "label_xy_world_2000": [
+    1388,
+    688
+   ],
+   "land_share_percent": 0.91,
+   "pieces": 1,
+   "land_neighbours": [
+    19,
+    29
+   ]
+  },
+  {
+   "id": 21,
+   "name": null,
+   "rgb": [
+    86,
+    31,
+    173
+   ],
+   "label_xy_world_2000": [
+    1494,
+    670
+   ],
+   "land_share_percent": 2.42,
+   "pieces": 4,
+   "land_neighbours": [
+    23
+   ]
+  },
+  {
+   "id": 22,
+   "name": null,
+   "rgb": [
+    180,
+    35,
+    231
+   ],
+   "label_xy_world_2000": [
+    1352,
+    556
+   ],
+   "land_share_percent": 0.09,
+   "pieces": 3,
+   "land_neighbours": []
+  },
+  {
+   "id": 23,
+   "name": null,
+   "rgb": [
+    110,
+    137,
+    207
+   ],
+   "label_xy_world_2000": [
+    1585,
+    716
+   ],
+   "land_share_percent": 4.6,
+   "pieces": 3,
+   "land_neighbours": [
+    21,
+    24,
+    26,
+    27
+   ]
+  },
+  {
+   "id": 24,
+   "name": null,
+   "rgb": [
+    81,
+    236,
+    111
+   ],
+   "label_xy_world_2000": [
+    1665,
+    682
+   ],
+   "land_share_percent": 3.07,
+   "pieces": 15,
+   "land_neighbours": [
+    23
+   ]
+  },
+  {
+   "id": 25,
+   "name": null,
+   "rgb": [
+    160,
+    184,
+    20
+   ],
+   "label_xy_world_2000": [
+    1400,
+    364
+   ],
+   "land_share_percent": 0.04,
+   "pieces": 2,
+   "land_neighbours": []
+  },
+  {
+   "id": 26,
+   "name": null,
+   "rgb": [
+    230,
+    183,
+    137
+   ],
+   "label_xy_world_2000": [
+    1561,
+    804
+   ],
+   "land_share_percent": 1.45,
+   "pieces": 1,
+   "land_neighbours": [
+    23,
+    27
+   ]
+  },
+  {
+   "id": 27,
+   "name": null,
+   "rgb": [
+    173,
+    137,
+    31
+   ],
+   "label_xy_world_2000": [
+    1490,
+    800
+   ],
+   "land_share_percent": 3.63,
+   "pieces": 2,
+   "land_neighbours": [
+    23,
+    26,
+    28,
+    29
+   ]
+  },
+  {
+   "id": 28,
+   "name": null,
+   "rgb": [
+    35,
+    120,
+    231
+   ],
+   "label_xy_world_2000": [
+    1435,
+    766
+   ],
+   "land_share_percent": 1.23,
+   "pieces": 1,
+   "land_neighbours": [
+    27,
+    29
+   ]
+  },
+  {
+   "id": 29,
+   "name": null,
+   "rgb": [
+    56,
+    231,
+    35
+   ],
+   "label_xy_world_2000": [
+    1344,
+    813
+   ],
+   "land_share_percent": 2.58,
+   "pieces": 2,
+   "land_neighbours": [
+    19,
+    20,
+    27,
+    28,
+    30
+   ]
+  },
+  {
+   "id": 30,
+   "name": null,
+   "rgb": [
+    241,
+    126,
+    143
+   ],
+   "label_xy_world_2000": [
+    1253,
+    829
+   ],
+   "land_share_percent": 2.35,
+   "pieces": 4,
+   "land_neighbours": [
+    18,
+    19,
+    29,
+    31
+   ]
+  },
+  {
+   "id": 31,
+   "name": null,
+   "rgb": [
+    179,
+    177,
+    241
+   ],
+   "label_xy_world_2000": [
+    1173,
+    860
+   ],
+   "land_share_percent": 1.97,
+   "pieces": 5,
+   "land_neighbours": [
+    18,
+    30
+   ]
+  }
+ ],
+ "id_raster": "world-1910-nation-ids.png (0 sea, 255 unclaimed, otherwise nation id)"
+}
