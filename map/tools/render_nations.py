@@ -102,6 +102,13 @@ def render_region(base, reg, cities, names, colour, cfg, S):
         ok = (px >= 0) & (px < img.size[0]) & (py >= 0) & (py < img.size[1])
         rail[py[ok].astype(int), px[ok].astype(int)] = True
         rail = ndi.binary_closing(rail, iterations=2)
+    if reg.get('rail_lines'):
+        rimg = Image.new('L', img.size, 0)
+        rd = ImageDraw.Draw(rimg)
+        for line in reg['rail_lines']:
+            rd.line([((x * S - x0) * z, (y * S - y0) * z) for x, y in line], fill=255, width=1)
+        rail = np.array(rimg) > 0
+    if rw or reg.get('rail_lines'):
         outer = ndi.binary_dilation(rail, iterations=3)
         inner = ndi.binary_dilation(rail, iterations=1)
         arr = np.array(img)
@@ -127,7 +134,7 @@ def render_region(base, reg, cities, names, colour, cfg, S):
         draw_city(d2, kind, x + 14, H + 104, 2.0)
         d2.text((x + 40, H + 91), label, font=f_l, fill=(220, 220, 220))
         x += 70 + int(d2.textlength(label, font=f_l))
-    if reg.get('railways'):
+    if reg.get('railways') or reg.get('rail_lines'):
         d2.line([(x, H + 104), (x + 34, H + 104)], fill=(245, 240, 225), width=8)
         d2.line([(x, H + 104), (x + 34, H + 104)], fill=(35, 35, 35), width=3)
         d2.text((x + 44, H + 91), 'Railway', font=f_l, fill=(220, 220, 220))

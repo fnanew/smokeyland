@@ -36,6 +36,8 @@ The other 29 nations are still shown by number.
 
 `matterhorn-cities.png` is a close-up of Matterhorn with its capital, 4 major cities and 16 cities, placed from the GM's map `matterhorn-cities-source.png`. One major city sits on a small island north of the coast that the world coastline did not have, so the island is added through `extra_islands` in `nations-config.json`. The cities have no names yet.
 
+Matterhorn's railways were planned by `map/tools/plan_railways.py --nation 19`, not drawn by hand. Lines follow low, gentle ground inside the nation and link every mainland city. The island city has no rail link. Replace them with a hand-drawn network any time, as was done for Koingrad.
+
 ## Naming a nation or redrawing borders
 
 1. Set `"name"` for the nation in `nations-config.json`, or replace `nations-numbered-source.png` with an updated map drawn the same way.
