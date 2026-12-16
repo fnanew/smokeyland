@@ -405,7 +405,7 @@
  "cities": [
   {
    "nation": 20,
-   "name": null,
+   "name": "Koingrad",
    "type": "capital",
    "population": null,
    "xy_world_2000": [

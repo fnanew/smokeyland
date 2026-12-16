@@ -83,15 +83,16 @@ def render_region(base, reg, cities, names, colour, cfg, S):
     try:
         f_t = ImageFont.truetype('DejaVuSerif-Bold.ttf', 44)
         f_l = ImageFont.truetype('DejaVuSans.ttf', 22)
+        f_c = ImageFont.truetype('DejaVuSans-Bold.ttf', 26)
     except OSError:
-        f_t = f_l = ImageFont.load_default()
+        f_t = f_l = f_c = ImageFont.load_default()
     for c in cities:
         if c['nation'] != k:
             continue
         cx, cy = (c['xy_world_2000'][0] * S - x0) * z, (c['xy_world_2000'][1] * S - y0) * z
         draw_city(d, c['type'], cx, cy, z * 0.55)
         if c.get('name'):
-            d.text((cx + 16, cy - 14), c['name'], font=f_l, fill=(255, 255, 255), stroke_width=3, stroke_fill=(20, 20, 20))
+            d.text((cx + 18, cy - 16), c['name'], font=f_c, fill=(255, 255, 255), stroke_width=3, stroke_fill=(20, 20, 20))
     W, H = img.size
     full = Image.new('RGB', (W, H + 150), BG)
     full.paste(img, (0, 0))
