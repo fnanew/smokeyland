@@ -19,7 +19,7 @@ These forms set up a nation's record. They go to the Intake bot, not the Umpire.
 | N-1 | `N1-nation-introduction.md` | Nation name, leadership, people, history |
 | G-1 | `G1-government.md` | Type of government, head of state, legislature, limits on power |
 | F-1 | `F1-economy-and-currency.md` | Currency name, symbol, backing and monetary regulator |
-| I-1 | `I1-industrial-base.md` | Shipyards, factories, raw materials, power, transport, skilled labour |
+| I-1 | `I1-industrial-base.md` | Shipyards, army and weapons plants, aircraft and engine plants |
 | O-1 army | `O1-army-organisation.md` | Army ranks, unit types, and every company in service |
 | O-1 navy | `O1-navy-organisation.md` | Navy commands, ship classes, naval aviation, shore establishments |
 
