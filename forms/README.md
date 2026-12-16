@@ -2,7 +2,7 @@
 
 **Fill in forms online:** open `forms/fill.html` (also published at https://claude.ai/artifact/Sii4SWpPjwXMqSAcHhFrcX). It has every form below as fill-in fields, keeps your draft in your browser, and gives you the finished Markdown and the message for the bot to paste into Discord. The Markdown templates below stay the reference.
 
-Players submit technology designs to the Naval Arcs Umpire (Claude Opus) using these forms. The Umpire rules on each design and writes its ruling into the same file.
+Players submit technology designs to the Naval Arcs Umpire (Claude Opus) using these forms. The Umpire rules on each design and writes its ruling into the same file. Approved designs get a register ID, which order of battle and order forms use.
 
 | Form | Use it for |
 | --- | --- |
@@ -20,12 +20,40 @@ These forms set up a nation's record. They go to the Intake bot, not the Umpire.
 | G-1 | `G1-government.md` | Type of government, head of state, legislature, limits on power |
 | F-1 | `F1-economy-and-currency.md` | Currency name, symbol, backing and monetary regulator |
 | I-1 | `I1-industrial-base.md` | Shipyards, army and weapons plants, aircraft and engine plants |
-| O-1 army | `O1-army-organisation.md` | Army ranks, unit types, and every company in service |
+| O-1 army | `O1-army-organisation.md` | Army ranks, unit types and mobilisation |
 | O-1 navy | `O1-navy-organisation.md` | Navy commands, ship classes, naval aviation, shore establishments |
 
 Copy each form into `submissions/` and name it `<nn>-<nation>-<form>-<short-name>.md`, for example `05-koingrad-O1-army-organisation.md` or `05-koingrad-G1-government.md`. Post the file path to the Intake bot on Discord.
 
-The army form is organised down to company level. Each company row shows its battalion, regiment, brigade, division and corps, so the full chain of command is visible.
+## Order of battle and order forms (for the Intake bot, Claude Haiku)
+
+| Form | File | Use it for | When |
+| --- | --- | --- | --- |
+| O-2 army | `oob/O2-army-oob.md` | Standing army order of battle, one row per battalion, with formations above it | Once at the start, and after a reorganisation |
+| O-2 navy | `oob/O2-navy-oob.md` | Standing navy order of battle, one row per named ship | Once at the start |
+| O-3 | `oob/O3-oob-change.md` | Changes to the army or navy this turn: new units, losses, transfers, re-equipping, ships commissioned | Each turn something changes |
+| P-1 | `orders/P1-order-form.md` | Ordering equipment and supplies from the nation's industry, or buying them abroad | Once a turn |
+
+Name them `<nn>-<nation>-O2-army-oob.md`, `<nn>-<nation>-O2-navy-oob.md`, `<nn>-<nation>-O3-oob-change-<year>-<turn>.md` and `<nn>-<nation>-P1-order-<year>-<turn>.md`, and post them to the Intake bot:
+
+- `@Intake OOB ARMY: <nation> | source: submissions/<file>.md`
+- `@Intake OOB NAVY: <nation> | source: submissions/<file>.md`
+- `@Intake OOB CHANGE: <nation> <year> <turn> | source: submissions/<file>.md`
+- `@Intake ORDER: <nation> <year> <turn> | source: submissions/<file>.md`
+
+### What the Intake bot checks
+
+The Intake bot fills in the "Intake check" at the end of each form. It returns a form for fixes if any check fails, and says which line.
+
+- **O-2 army and O-3:** men under arms add up to the summary and stay within the army cap (about 250,000 at the start, see `RULES.md`); every equipment entry has a register ID; equipment in units plus depots does not exceed what the nation holds; every battalion points to a formation that exists.
+- **O-2 navy and O-3:** every ship's class has a register ID; ships marked building match a P-1 order; losses cite an Umpire ruling.
+- **P-1:** every equipment line has a register ID; the plant or yard is on the nation's Form I-1 and its output per turn is not exceeded; unit costs match the register; this turn's spend fits the per-turn budget; imports are confirmed by the seller.
+
+It records the current order of battle in `orders/<nation>/oob.md` and accepted orders in `orders/<nation>/state.md`, and passes anything that needs a ruling (a disputed loss, an unusual import) to the Umpire.
+
+### Equipment register
+
+When the Umpire approves a design, it gives it a register ID such as `05-E-001` and lists it in `submissions/00-equipment-register.md`. Use that ID in every O-2, O-3 and P-1 form.
 
 ## How to submit designs
 

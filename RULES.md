@@ -33,6 +33,12 @@ Designs must also be consistent with themselves and with the nation:
 - **Money:** each nation has its own currency, and its budgets, costs and prices are stated in that currency. US dollars are only a reference for comparing nations, converted at that game year's exchange rate. GDP, tax rates, exchange rates and starting budgets are recorded in `world/economy-1910.md`, with a section added for each new game year.
 - **Build costs** are spread across the build time, turn by turn.
 
+## Armies and navies
+- **Army cap:** at the start of the game every nation can arm about **250,000 men** in its army. Each nation starts with enough approved equipment for that many men, at no cost. The GM can change the cap for any nation.
+- **Approved equipment only:** units in an order of battle may only carry equipment with a register ID in `submissions/00-equipment-register.md`. Ships must belong to a registered class.
+- **Order of battle:** each nation submits a standing order of battle on Form O-2 (army at battalion level, navy ship by ship), then reports changes each turn on Form O-3. The Intake bot keeps the current order of battle in `orders/<nation>/oob.md`.
+- **Ordering equipment and supplies:** new equipment, ammunition, fuel and other supplies are ordered from the nation's industry, or bought abroad, on Form P-1, one per turn. Orders are paid from the per-turn budget and limited by the output of the plants listed on Form I-1.
+
 ## Battles
 The Umpire decides each battle from:
 - the forces actually present, and their condition and availability (see `world/mediator-rulings.md` R-2);

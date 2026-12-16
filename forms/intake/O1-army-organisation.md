@@ -5,7 +5,7 @@
 **Submitted by:** <player name>
 **Nation number:** <nn>
 
-Organise land forces down to company level. Give headcounts as the number of men on strength. Equipment must match what is in `submissions/00-equipment-register.md` or be marked as a stand-in until it is approved.
+Describe how the army is organised: its ranks, unit types and mobilisation. The units themselves go on Form O-2 army. Give headcounts as the number of men on strength. Equipment must be in `submissions/00-equipment-register.md`; designs still awaiting approval go in section 4 as research.
 
 ## 1. Rank ladder
 
@@ -29,17 +29,13 @@ Describe each unit type the nation uses (for example "infantry battalion: 4 comp
 | Corps |  |  |  |
 | Army |  |  |  |
 
-## 3. Army order of battle (company level)
+## 3. Army order of battle
 
-List every company in service. Use one row for each company. Add as many rows as needed.
-
-| Company | Battalion | Regiment | Brigade | Division | Corps | Home location | Strength (men) | Main equipment (counts) | Commander |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | | | |
+The full order of battle is not listed here. Submit it on Form O-2 army (`forms/oob/O2-army-oob.md`), at battalion level, and report changes each turn on Form O-3.
 
 ## 4. Equipment in reserve or research
 
-| Equipment | Status (in service / reserve / research / stand-in) | Replaces or is replaced by | Notes |
+| Equipment | Status (in service / reserve / research) | Replaces or is replaced by | Notes |
 | --- | --- | --- | --- |
 | | | | |
 

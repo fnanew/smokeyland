@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1910 wargame forms</title>
-<meta name="claude:search" content="A fillable page for the 1910 Discord wargame's player forms: design submissions (Form E-1 for military equipment, warships and civilian ships) and nation intake forms (N-1, G-1, F-1, I-1, O-1). Players pick a form, fill in fields and table rows, and copy the finished Markdown and a ready Discord message for the Umpire or Intake bot. Drafts are kept in the browser.">
+<meta name="claude:search" content="A fillable page for the 1910 Discord wargame's player forms: design submissions (Form E-1 for military equipment, warships and civilian ships) nation intake forms (N-1, G-1, F-1, I-1, O-1), order of battle forms (O-2 army and navy, O-3 changes) and the P-1 order form for equipment and supplies. Players pick a form, fill in fields and table rows, and copy the finished Markdown and a ready Discord message for the Umpire or Intake bot. Drafts are kept in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,7 @@ pre{overflow:auto;background:var(--field);border:1px solid var(--line);border-ra
 .cmd{font:13px/1.5 "IBM Plex Mono",monospace;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-wrap:anywhere;margin:6px 0}
 .small{font-size:14px;color:var(--mut)}
 .status{font-size:14px;font-weight:600;color:var(--acc);min-height:1.4em}
+aside>*:not(pre){flex:none}
 ol.steps{padding-left:20px;margin:8px 0;font-size:15px}
 </style>
 </head>
@@ -88,7 +89,12 @@ const BASED=['new design','improvement of an existing design','licence-built or 
 const STATUS=['current','planned'];
 const IMG={t:'grid',k:'images',cols:[{h:'File (in `submissions/images/`, or Discord link)',d:'Discord link or file name'},'What it shows','Caption'],row:'Image',empty:'None',hint:'Post each image in Discord and paste its message link here. Add a caption saying what it shows.'};
 const COST={t:'cost',k:'cost',label:'Unit cost'};
-const RULING='\n---\n\n## Umpire ruling\n\n*(Filled in by the Umpire.)*\n\n**Ruling:** APPROVED / NEEDS RESEARCH / REJECTED\n\n**Notes:**\n';
+const INTAKE='\n---\n\n## Intake check\n\n*(Filled in by the Intake bot.)*\n\n**Result:** RECORDED / RETURNED FOR FIXES\n\n**Notes:**\n';
+const INTAKE_ORDER='\n---\n\n## Intake check\n\n*(Filled in by the Intake bot.)*\n\n**Result:** ACCEPTED / PARTLY ACCEPTED / RETURNED FOR FIXES\n\n**Accepted spend this turn:**\n\n**Notes:**\n';
+const GROUPS={Designs:'Designs, to the Umpire',Intake:'Nation intake, to the Intake bot',Forces:'Order of battle and orders, to the Intake bot'};
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const RULING='\n---\n\n## Umpire ruling\n\n*(Filled in by the Umpire.)*\n\n**Ruling:** APPROVED / NEEDS RESEARCH / REJECTED\n\n**Register ID (if approved):**\n\n**Notes:**\n';
 const L=(k,label,x={})=>({k,label,...x});
 
 const FORMS=[
@@ -160,20 +166,50 @@ const FORMS=[
  secs:[
  {h:'Rank ladder',t:'grid',k:'ranks',cols:['Rank','Equivalent'],hint:'Lowest to highest, with the English equivalent if the names are in another language.'},
  {h:'Unit types',t:'grid',k:'units',cols:['Unit type','Standard strength (men)','Parts','Standard equipment'],fixed:['Company','Battalion','Regiment','Brigade','Division','Corps','Army']},
- {h:'Army order of battle (company level)',t:'grid',k:'oob',cols:['Company','Battalion','Regiment','Brigade','Division','Corps','Home location','Strength (men)','Main equipment (counts)','Commander'],copy:1,hint:'One row per company. "Add a copy" repeats the last row so you only change what differs.'},
- {h:'Equipment in reserve or research',t:'grid',k:'eq',cols:['Equipment',{h:'Status',opts:['in service','reserve','research','stand-in']},'Replaces or is replaced by','Notes'],empty:'None',hint:'Equipment must match the equipment register, or be marked as a stand-in until approved.'},
+ {h:'Army order of battle',t:'note',text:'The full order of battle is not listed here. Submit it on Form O-2 army (`forms/oob/O2-army-oob.md`), at battalion level, and report changes each turn on Form O-3.',hint:'Use the O-2 Army form for the battalions themselves.'},
+ {h:'Equipment in reserve or research',t:'grid',k:'eq',cols:['Equipment',{h:'Status',opts:['in service','reserve','research']},'Replaces or is replaced by','Notes'],empty:'None',hint:'Equipment must be in the equipment register. Designs still awaiting approval are listed as research.'},
  {h:'Mobilisation',t:'kv',k:'mob',rows:['Peacetime strength','Reserve strength','Days or turns to mobilise','Reserve training system']},
  {h:'Command',t:'list',items:[L('cic','Commander in chief'),L('cgs','Chief of the general staff'),L('doc','Doctrine in brief (three to five lines)',{area:1})]},
  {h:'Notes',t:'text',k:'notes'}]},
 {id:'o1-navy',grp:'Intake',chip:'O-1 Navy',code:'O-1',title:'Navy organisation',to:'intake',file:'O1-navy-organisation',
  secs:[
  {h:'Command structure',t:'grid',k:'cmd',cols:['Formation','Commander','Home port','Ships (count)','Notes'],init:[['Fleet'],['Squadron'],['Flotilla']]},
- {h:'Ship order of battle',t:'grid',k:'ships',cols:['Ship class','Type','Number in service','Number building (turns left)','Home port or fleet','Crew per ship',{h:'Status',opts:['active','reserve','refit']}],hint:'Ships must match approved designs in the equipment register, or be marked as under construction.'},
+ {h:'Ship order of battle',hint:'Name each ship on the O-2 Navy form.',t:'grid',k:'ships',cols:['Ship class','Type','Number in service','Number building (turns left)','Home port or fleet','Crew per ship',{h:'Status',opts:['active','reserve','refit']}],hint:'Ships must match approved designs in the equipment register, or be marked as under construction.'},
  {h:'Naval aviation (if any)',t:'grid',k:'avi',cols:['Unit','Aircraft type','Number','Base'],empty:'None'},
  {h:'Shore establishments',t:'grid',k:'shore',cols:['Establishment','Location','Purpose (dockyard, naval base, coastal battery, air station)','Notes'],empty:'None'},
  {h:'Manning',t:'kv',k:'man',rows:['Officers on strength','Ratings (enlisted sailors) on strength','Naval reserve strength','Training schools and their output per year']},
  {h:'Command',t:'list',items:[L('cic','Naval minister or commander in chief'),L('doc','Doctrine in brief (three to five lines)',{area:1})]},
- {h:'Notes',t:'text',k:'notes'}]}
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'o2-army',grp:'Forces',chip:'O-2 Army OOB',code:'O-2',title:'Army order of battle',to:'intake',file:'O2-army-oob',cmd:'OOB ARMY',turn:1,foot:'intake',
+ intro:'Standing army order of battle at battalion level. Send it once, then report changes each turn on O-3. Units may only carry equipment with a register ID, and men under arms may not exceed the army cap (about 250,000).',
+ secs:[
+ {h:'Summary',t:'kv',k:'sum',head:['Item','Entry'],rows:['Men under arms (total of section 3)','Army cap','Corps / divisions / brigades','Battalions (all types)','Men in depots, schools and staffs (not in section 3)'],auto:{0:'men',1:'cap',3:'rows'}},
+ {h:'Formations',t:'grid',k:'fmn',cols:['Formation ID','Name',{h:'Type',opts:['army','corps','division','brigade','cavalry division']},'Parent formation ID','Commander','Headquarters'],copy:1,hint:'Each formation above battalion level, with a short ID such as I-CORPS, 3-DIV or 5-BDE that battalions can point to.'},
+ {h:'Battalions',t:'grid',k:'bns',cols:['Unit ID','Name',{h:'Arm',opts:['infantry','cavalry','artillery','machine gun','engineer','signals','supply','other']},'Parent formation ID','Location','Strength (men)',{h:'Readiness',opts:['active','reserve','cadre']},{h:'Equipment (register ID × count)',d:'Equipment (e.g. 05-E-001 × 780; 05-E-004 × 4)'}],copy:1,men:5,cap:250000,row:'Battalion',hint:'One row per battalion, or unit of battalion size. Write equipment as 05-E-001 × 780; 05-E-004 × 4, or Unequipped. "Add a copy" repeats the last row so you only change what differs.'},
+ {h:'Equipment held',t:'grid',k:'held',cols:['Register ID','Equipment','In units (total of section 3)','In depots or reserve stock','Total held'],hint:'Totals of each approved item. The Intake bot checks them against the register and earlier orders.'},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'o2-navy',grp:'Forces',chip:'O-2 Navy OOB',code:'O-2',title:'Navy order of battle',to:'intake',file:'O2-navy-oob',cmd:'OOB NAVY',turn:1,foot:'intake',
+ intro:'Standing navy order of battle, ship by ship. Send it once, then report changes each turn on O-3. Every ship must belong to a class with a register ID.',
+ secs:[
+ {h:'Summary',t:'kv',k:'sum',head:['Item','Entry'],rows:['Ships in commission (active, reserve, refit)','Ships building','Sailors on strength (total crews)']},
+ {h:'Formations',t:'grid',k:'fmn',cols:['Formation ID','Name',{h:'Type',opts:['fleet','squadron','division','flotilla']},'Parent formation ID','Commander','Home port'],copy:1},
+ {h:'Ships',t:'grid',k:'ships',cols:['Ship name','Pennant or hull number','Class register ID','Class and type','Formation ID','Home port',{h:'Status',opts:['active','reserve','refit','building']},'Turns left (if building)','Crew'],copy:1,row:'Ship',hint:'One row per ship. The Umpire uses these names in battle rulings.'},
+ {h:'Naval aviation and shore units',t:'grid',k:'shore',cols:['Unit','Type','Base','Strength (men)','Equipment (register ID × count)'],empty:'None',hint:'Airships, aircraft, naval infantry and coastal batteries.'},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'o3',grp:'Forces',chip:'O-3 OOB changes',code:'O-3',title:'Order of battle changes',to:'intake',file:'O3-oob-change',cmd:'OOB CHANGE',turn:1,perTurn:1,foot:'intake',
+ intro:'One O-3 each turn the army or navy changes. List only what changed, using unit IDs and ship names from your O-2. New equipment must come from stock or delivered P-1 orders.',
+ secs:[
+ {h:'Changes',t:'grid',k:'chg',cols:['#',{h:'Change',opts:['raise','disband','transfer','reinforce','re-equip','loss','commission','decommission','refit','rename']},'Unit ID or ship name','From (formation or port)','To (formation or port)','Men (+ / −)','Equipment (register ID × count, + / −)','Source (P-1 order, Umpire ruling, or reason)'],copy:1,row:'Change',number:1,hint:'Losses from battles are entered by the Umpire. List them here only to confirm them, and cite the ruling.'},
+ {h:'Totals after the changes',t:'grid',k:'tot',cols:['Item','Before','Change','After'],fixed:['Men under arms (army)','Battalions (army)','Ships in commission','Ships building']},
+ {h:'Notes',t:'text',k:'notes'}]},
+{id:'p1',grp:'Forces',chip:'P-1 Order form',code:'P-1',title:'Order form',to:'intake',file:'P1-order',cmd:'ORDER',turn:1,perTurn:1,foot:'intake-order',
+ intro:'Order equipment and supplies from your industry, or buy them abroad. One P-1 per turn. Only registered equipment can be ordered, each line names a plant or yard from your I-1, and costs come from the register.',
+ secs:[
+ {h:'Budget',t:'kv',k:'bud',head:['Item','Amount (own currency)'],rows:['Per-turn budget this turn (yearly budget ÷ 4)','Already committed this turn by earlier orders','Available for new orders','Spent this turn by this form (total of sections 2 to 4)','Left over']},
+ {h:'Equipment orders',t:'grid',k:'eq',cols:['#','Register ID','Equipment','Quantity','Plant or yard (from I-1)','Unit cost','Total cost','Build time (turns)','Paid per turn','Delivery (year and turn)','Deliver to (unit ID or depot)'],copy:1,row:'Order line',number:1,empty:'None',hint:'Arms, artillery, vehicles, aircraft and warships. Total cost = quantity × unit cost, paid evenly over the build time.',calc:{q:3,u:5,t:6,b:7,p:8}},
+ {h:'Supply orders',t:'grid',k:'sup',cols:['#','Item','Quantity and measure (e.g. rounds, tons, sets, head)','Supplier (plant, mine or import)','Total cost','Delivery (year and turn)','Deliver to (unit ID, port or depot)'],copy:1,row:'Supply line',number:1,empty:'None',hint:'Ammunition, coal and fuel oil, rations, uniforms and boots, horses and fodder, spare parts, medical stores.'},
+ {h:'Imports',t:'grid',k:'imp',cols:['#','Seller nation','Item (register ID if equipment)','Quantity','Price (own currency, and US$ reference)','Delivery (year and turn)','Route or port of entry'],row:'Import',number:1,empty:'None',hint:'The seller must confirm the sale to the Intake bot.'},
+ {h:'Notes',t:'text',k:'notes',hint:'Priorities if the budget falls short, cancellations of earlier orders, or anything else the Intake bot should know.'}]}
 ];
 
 const COMMON=[L('nation','Nation',{req:1,list:['Koingrad']}),L('nn','Nation number',{req:1,hint:'05',pat:'\\d{1,2}'}),L('player','Submitted by (Discord name)',{req:1}),L('date','Submitted',{date:1}),L('year','Game year',{num:1}),L('turn','Turn',{opts:['Q1','Q2','Q3','Q4']})];
@@ -209,7 +245,8 @@ function secHtml(sec,i){
   if(it.t==='based')return `<label for="f-based">Based on<select id="f-based" data-src="f" data-k="based">${['',...BASED].map(o=>`<option value="${o}"${st.based===o?' selected':''}>${o||'Choose…'}</option>`).join('')}</select></label><label for="f-basedx">Name the design or seller<input id="f-basedx" data-src="f" data-k="basedx" value="${esc(st.basedx)}"></label>`;
   if(it.t==='cost')return ['amt','cur','usd'].map((p,j)=>{const lb=['Unit cost (amount)','Currency','About US$ at this year’s rate'][j];const k='cost_'+p;const v=st[k]??(p==='cur'?common.currency||'':'');return `<label for="f-${k}">${lb}<input id="f-${k}" data-src="f" data-k="${k}" value="${esc(v)}" ${p!=='cur'?'inputmode="decimal"':''}></label>`}).join('');
   return lab('f-'+it.k,it,input('f-'+it.k,it,st[it.k]??'','f'))}).join('')+'</div>'}
- else if(sec.t==='kv'){h+='<div class="fields">'+sec.rows.map((r,j)=>{const k=sec.k+'.'+j;return lab('f-'+k,{label:r},input('f-'+k,{k},st[k]??'','f'))}).join('')+'</div>'}
+ else if(sec.t==='kv'){h+='<div class="fields">'+sec.rows.map((r,j)=>{const k=sec.k+'.'+j;return lab('f-'+k,{label:r},input('f-'+k,{k,hint:sec.auto&&sec.auto[j]!=null?'Leave empty to fill in automatically':''},st[k]??'','f'))}).join('')+'</div>'}
+ else if(sec.t==='note'){h+=`<p>${esc(sec.text).replace(/`([^`]+)`/g,'<code>$1</code>')}</p>`}
  else if(sec.t==='text'){h+=`<label for="f-${sec.k}" class="wide"><span class="small" style="font-weight:400">${sec.hint?'':'Write "None" if nothing applies.'}</span><textarea id="f-${sec.k}" data-src="f" data-k="${sec.k}">${esc(st[sec.k]??'')}</textarea></label>`}
  else if(sec.t==='grid'){
   const rows=st[sec.k];
@@ -217,25 +254,32 @@ function secHtml(sec,i){
    const title=isFixed?esc(sec.fixed[ri]):`${esc(sec.row||colH(sec.cols[0]))} ${ri+1}`;
    return `<div class="row"><h3><span>${title}</span>${isFixed?'':`<button type="button" class="x" data-del="${sec.k}" data-i="${ri}" aria-label="Remove row ${ri+1}">Remove</button>`}</h3><div class="fields">`+
    sec.cols.map((c,ci)=>{if(isFixed&&ci===0)return '';const id=`g-${sec.k}-${ri}-${ci}`;const spec=typeof c==='string'?{label:c,k:sec.k}:{label:c.d||c.h,opts:c.opts,k:sec.k};return lab(id,spec,input(id,spec,r[ci]??'','g').replace('data-src="g"',`data-src="g" data-r="${ri}" data-c="${ci}"`))}).join('')+'</div></div>'}).join('');
-  h+=`<div class="bar"><button type="button" class="btn" data-add="${sec.k}">Add a row</button>${sec.copy?`<button type="button" class="btn" data-dup="${sec.k}">Add a copy of the last row</button>`:''}</div>`}
+  h+=`<div class="bar"><button type="button" class="btn" data-add="${sec.k}">Add a row</button>${sec.copy?`<button type="button" class="btn" data-dup="${sec.k}">Add a copy of the last row</button>`:''}</div>`;
+  if(sec.men!=null)h+=`<p class="status" id="men-${sec.k}" aria-live="polite"></p>`}
  return h+'</section>';
 }
 
 function render(){
- $('#pick').innerHTML=['Designs','Intake'].map(g=>`<div class="grp"><b>${g==='Designs'?'Designs, to the Umpire':'Nation intake, to the Intake bot'}</b>${FORMS.filter(f=>f.grp===g).map(f=>`<button class="chip" type="button" data-form="${f.id}" aria-current="${f===cur}">${esc(f.chip)}</button>`).join('')}</div>`).join('');
- const hdr=[...COMMON.filter(c=>cur.to==='umpire'||c.k!=='turn'),...(cur.extra?[cur.extra]:[])];
- $('#form').innerHTML=`<section><h2>${esc(cur.code)} ${esc(cur.title||'Design: '+cur.chip.toLowerCase())}</h2><p class="hint">Nation, number and name are shared by every form. Write "None" or "N/A" where something does not apply.</p><div class="fields">`+
+ $('#pick').innerHTML=Object.keys(GROUPS).map(g=>`<div class="grp"><b>${GROUPS[g]}</b>${FORMS.filter(f=>f.grp===g).map(f=>`<button class="chip" type="button" data-form="${f.id}" aria-current="${f===cur}">${esc(f.chip)}</button>`).join('')}</div>`).join('');
+ const hdr=[...COMMON.filter(c=>cur.to==='umpire'||cur.turn||c.k!=='turn'),...(cur.extra?[cur.extra]:[])];
+ $('#form').innerHTML=`<section><h2>${esc(cur.code)} ${esc(cur.title||'Design: '+cur.chip.toLowerCase())}</h2>${cur.intro?`<p>${esc(cur.intro)}</p>`:''}<p class="hint">Nation, number and name are shared by every form. Write "None" or "N/A" where something does not apply.</p><div class="fields">`+
   hdr.map(c=>{const isC=c!==cur.extra;return lab('h-'+c.k,c,input('h-'+c.k,c,isC?common[c.k]??'':st[c.k]??'',isC?'c':'f'))}).join('')+'</div></section>'+cur.secs.map(secHtml).join('');
  out();
 }
 
+function stats(){
+ const f=cur.secs.find(x=>x.men!=null);if(!f)return null;
+ const rows=st[f.k].filter(r=>r.some(v=>one(v)));let men=0;for(const r of rows)men+=num(r[f.men])||0;
+ return {men,cap:f.cap,rows:rows.length,k:f.k};
+}
 function filled(){
+ const S=stats();
  const nation=one(common.nation),nn=one(common.nn).padStart(2,'0'),name=cur.name?one(st[cur.name]):'';
  const md=[];const y=one(common.year);
- md.push(cur.to==='umpire'?`# ${nation||'<Nation>'}: Form E-1, ${name||'<design name>'}`:`# ${nation||'<Nation>'}: Form ${cur.code}, ${cur.title}`,'');
+ md.push(cur.to==='umpire'?`# ${nation||'<Nation>'}: Form E-1, ${name||'<design name>'}`:`# ${nation||'<Nation>'}: Form ${cur.code}, ${cur.title}${cur.perTurn?`, ${one(common.year)} ${one(common.turn)}`:''}`,'');
  md.push(`**Submitted:** ${one(common.date)}`,'',`**Game year:** ${y}`,'');
  if(cur.to==='umpire'){md.push(`**Turn:** ${one(common.turn)}`,'',`**Submitted by:** ${one(common.player)}`,'',`**${cur.extra.label}:** ${one(st.category)}`,'',`**Nation number:** ${nn}`,'')}
- else md.push(`**Submitted by:** ${one(common.player)}`,'',`**Nation number:** ${nn}`,'');
+ else md.push(...(cur.turn?[`**Turn:** ${one(common.turn)}`,'']:[]),`**Submitted by:** ${one(common.player)}`,'',`**Nation number:** ${nn}`,'');
  cur.secs.forEach((sec,i)=>{md.push(`## ${i+1}. ${sec.h}`,'');
   if(sec.t==='list'){for(const it of sec.items){
    if(it.t==='based'){const b=one(st.based),x=one(st.basedx);md.push(`- **Based on:** ${b}${x?` (${x})`:''}`);continue}
@@ -244,26 +288,32 @@ function filled(){
    if(it.k==='gtype'&&v==='other')v='other';
    if(it.suf&&v)v+=it.suf;
    md.push(v.includes('\n')?`- **${it.out||it.label}:**\n\n${v.split('\n').map(l=>'  '+l).join('\n')}\n`:`- **${it.out||it.label}:** ${v}`)}md.push('')}
-  else if(sec.t==='kv'){const hd=sec.head||['Item','Value'];md.push(`| ${hd[0]} | ${hd[1]} |`,'| --- | --- |',...sec.rows.map((r,j)=>`| ${r} | ${cell(st[sec.k+'.'+j])} |`),'')}
+  else if(sec.t==='kv'){const hd=sec.head||['Item','Value'];md.push(`| ${hd[0]} | ${hd[1]} |`,'| --- | --- |',...sec.rows.map((r,j)=>{let v=one(st[sec.k+'.'+j]);const a=sec.auto&&sec.auto[j];if(!v&&a&&S)v=a==='men'?fmt(S.men):a==='cap'?fmt(S.cap):String(S.rows);return `| ${r} | ${cell(v)} |`}),'')}
+  else if(sec.t==='note'){md.push(sec.text,'')}
   else if(sec.t==='text'){md.push(block(st[sec.k])||'None','')}
   else if(sec.t==='grid'){const rows=st[sec.k].filter((r,ri)=>(sec.fixed&&ri<sec.fixed.length)||r.some(v=>one(v)));
    md.push(`| ${sec.cols.map(colH).join(' | ')} |`,`| ${sec.cols.map(()=>'---').join(' | ')} |`);
    if(!rows.length)md.push(`| ${sec.empty||'None'} |${' |'.repeat(sec.cols.length-1)}`);
-   else for(const r of rows)md.push(`| ${sec.cols.map((c,ci)=>cell(r[ci])).join(' | ')} |`);md.push('')}
+   else rows.forEach((r0,ri)=>{const r=[...r0];if(sec.number&&!one(r[0]))r[0]=String(ri+1);
+    const c=sec.calc;if(c){const q=num(r[c.q]),u=num(r[c.u]),b=num(r[c.b]);let t=num(r[c.t]);if(!one(r[c.t])&&q!=null&&u!=null){t=q*u;r[c.t]=fmt(t)}if(!one(r[c.p])&&t!=null&&b)r[c.p]=fmt(t/b)}
+    md.push(`| ${sec.cols.map((c,ci)=>cell(r[ci])).join(' | ')} |`)});md.push('')}
  });
  let text=md.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
- if(cur.to==='umpire')text+=RULING;
- const fn=cur.to==='umpire'?`${nn}-${slug(nation)||'nation'}-E1-${slug(name)||'design'}.md`:`${nn}-${slug(nation)||'nation'}-${cur.file}.md`;
- const cmd=cur.to==='umpire'?`@Umpire CASE DESIGN: ${nation||'<nation>'} — ${name||'<design name>'} | source: submissions/${fn}`:`@Intake FORM ${cur.code}${cur.id==='o1-army'?' army':cur.id==='o1-navy'?' navy':''}: ${nation||'<nation>'} | source: submissions/${fn}`;
- return {text,fn,cmd};
+ if(cur.to==='umpire')text+=RULING;else if(cur.foot==='intake')text+=INTAKE;else if(cur.foot==='intake-order')text+=INTAKE_ORDER;
+ const fn=cur.to==='umpire'?`${nn}-${slug(nation)||'nation'}-E1-${slug(name)||'design'}.md`:`${nn}-${slug(nation)||'nation'}-${cur.file}${cur.perTurn?`-${slug(y)}-${slug(common.turn)}`:''}.md`;
+ const cmd=cur.cmd?`@Intake ${cur.cmd}: ${nation||'<nation>'}${cur.perTurn?` ${y} ${one(common.turn)}`:''} | source: submissions/${fn}`:cur.to==='umpire'?`@Umpire CASE DESIGN: ${nation||'<nation>'} — ${name||'<design name>'} | source: submissions/${fn}`:`@Intake FORM ${cur.code}${cur.id==='o1-army'?' army':cur.id==='o1-navy'?' navy':''}: ${nation||'<nation>'} | source: submissions/${fn}`;
+ return {text,fn,cmd,S};
 }
 function missing(){const m=[];for(const c of COMMON)if(c.req&&!one(common[c.k]))m.push('h-'+c.k);if(cur.name&&!one(st[cur.name]))m.push('f-'+cur.name);if(one(common.nn)&&!/^\d{1,2}$/.test(one(common.nn)))m.push('h-nn');return m}
 function out(){
- const {text,fn,cmd}=filled();
+ const {text,fn,cmd,S}=filled();
  $('#md').textContent=text;$('#cmd').textContent=cmd;$('#fname').textContent=fn;
  $('#to').innerHTML=cur.to==='umpire'?'Send to <strong>the Umpire</strong> (Claude Opus), which rules on the design.':'Send to <strong>the Intake bot</strong> (Claude Haiku), which records it.';
  const m=missing();document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));m.forEach(id=>document.getElementById(id)?.classList.add('miss'));
- $('#status').textContent=m.length?`${m.length} required field${m.length>1?'s':''} still empty.`:'';
+ let over='';
+ if(S){const el=document.getElementById('men-'+S.k);over=S.men>S.cap?`Men under arms (${fmt(S.men)}) are over the army cap of ${fmt(S.cap)}.`:'';
+  if(el)el.textContent=`Men under arms: ${fmt(S.men)} of ${fmt(S.cap)} in ${S.rows} battalion${S.rows===1?'':'s'}.${S.men>S.cap?' Over the cap: the Intake bot will return this form.':''}`}
+ $('#status').textContent=[m.length?`${m.length} required field${m.length>1?'s':''} still empty.`:'',over].filter(Boolean).join(' ');
 }
 
 $('#form').addEventListener('input',e=>{const t=e.target,src=t.dataset.src;if(!src)return;
