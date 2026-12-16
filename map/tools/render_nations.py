@@ -200,6 +200,15 @@ def main():
         best[upd] = k; score[upd] = f[upd]
     nat = np.where(landS & (nat != -1), best, nat)
 
+    # small islands the GM drew on a regional map but the world coastline lacks
+    for isl in cfg.get('extra_islands', []):
+        ix_, iy_ = (v * S for v in isl['xy_world_2000'])
+        rr = isl['radius_world_2000'] * S
+        disk = (ys - iy_) ** 2 + (xs - ix_) ** 2 <= rr ** 2
+        landS |= disk
+        lakeS &= ~disk
+        nat[disk] = isl['nation']
+
     # ---- colours: one distinct colour per nation, neighbours as far apart as possible
     adj = {k: set() for k in ids}
     for k in ids:

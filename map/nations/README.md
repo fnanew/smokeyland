@@ -8,9 +8,10 @@ The GM's numbered nation map (`nations-numbered-source.png`) coloured and drawn 
 
 | # | Name |
 |---|---|
+| 19 | Matterhorn |
 | 20 | Koingrad |
 
-The other 30 nations are still shown by number.
+The other 29 nations are still shown by number.
 
 ## Koingrad cities
 
@@ -28,6 +29,12 @@ The other 30 nations are still shown by number.
 | `world-1910-nations.json` | Per nation: name, map colour, share of all land, how many separate pieces (islands), and land neighbours. |
 | `nations-config.json` | Nation names and where each number sits on the source map. Edit names here. |
 | `nations-numbered-source.png` | The GM's original numbered map. |
+
+## Matterhorn cities
+
+![Matterhorn](matterhorn-cities.png)
+
+`matterhorn-cities.png` is a close-up of Matterhorn with its capital, 4 major cities and 16 cities, placed from the GM's map `matterhorn-cities-source.png`. One major city sits on a small island north of the coast that the world coastline did not have, so the island is added through `extra_islands` in `nations-config.json`. The cities have no names yet.
 
 ## Naming a nation or redrawing borders
 

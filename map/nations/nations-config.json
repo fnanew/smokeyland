@@ -228,12 +228,16 @@
   },
   {
    "id": 19,
-   "name": null,
+   "name": "Matterhorn",
    "label_points": [
     [
      2567,
      1459
     ]
+   ],
+   "name_xy_world_2000": [
+    1256,
+    680
    ]
   },
   {
@@ -522,6 +526,216 @@
     1376.8,
     770.0
    ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1305.9,
+    698.9
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "capital",
+   "population": null,
+   "xy_world_2000": [
+    1315.4,
+    730.3
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1339.5,
+    757.7
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1288.5,
+    759.1
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1269.2,
+    775.9
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1345.4,
+    712.8
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1317.1,
+    717.2
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1320.1,
+    730.6
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1268.9,
+    733.8
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1349.7,
+    736.3
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1349.2,
+    744.7
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1316.4,
+    745.2
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1342.4,
+    749.6
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1339.3,
+    750.6
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1314.9,
+    751.8
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1344.2,
+    754.6
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1291.2,
+    761.2
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1333.4,
+    763.8
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1288.7,
+    772.1
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1285.2,
+    779.4
+   ]
+  },
+  {
+   "nation": 19,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1284.1,
+    786.2
+   ]
   }
  ],
  "regional_maps": [
@@ -544,6 +758,27 @@
     ],
     "scale": 9
    }
+  },
+  {
+   "nation": 19,
+   "box_world_2000": [
+    1238,
+    676,
+    1360,
+    800
+   ],
+   "zoom": 4
+  }
+ ],
+ "extra_islands": [
+  {
+   "nation": 19,
+   "xy_world_2000": [
+    1305.9,
+    698.9
+   ],
+   "radius_world_2000": 3,
+   "note": "island drawn on the GM map of Matterhorn, missing from the world coastline"
   }
  ]
 }
