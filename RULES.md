@@ -16,9 +16,9 @@ Every design must be buildable with the technology of the current game year (191
 
 | Ruling | Meaning | Examples |
 | --- | --- | --- |
-| **Approved** | Existed and worked by the end of the current game year, even if rare | Smokeless powder, quick-firing breech-loading guns, steel armoured warships, pre-dreadnought battleships, torpedo boats, Maxim-type machine guns, bolt-action repeating rifles, electric lighting, telephones, petrol-engined road vehicles in limited numbers |
-| **Research project** | Only prototyped or theoretical by the current game year. Not banned, but it needs research time and money before it enters service | Practical submarines, steam turbine warships, wireless telegraphy, gliders and powered flight, armoured fighting vehicles with tracks |
-| **Rejected** | Clearly later than the current game year | Radar, jet engines, aircraft carriers, radio-controlled weapons, guided missiles, nuclear propulsion, transistors |
+| **Approved** | Existed and worked by the end of the current game year, even if rare | Dreadnought battleships and battlecruisers, steam turbine warships, oil-fired and mixed-firing boilers, destroyers, petrol and diesel-electric submarines, wireless telegraphy, naval mines, quick-firing field guns with recoil buffers, heavy howitzers, Maxim-type machine guns, bolt-action rifles with pointed (spitzer) bullets, motor lorries, armoured cars in small numbers, airships, unarmed powered aircraft for scouting in small numbers |
+| **Research project** | Only prototyped or theoretical by the current game year. Not banned, but it needs research time and money before it enters service | Armoured fighting vehicles with tracks (tanks), armed aircraft and machine guns firing through the propeller, flying aircraft from ships, director fire control, voice radio, large diesel-engined warships, aerial bombs |
+| **Rejected** | Clearly later than the current game year | Radar, sonar, jet engines, purpose-built aircraft carriers, radio-controlled weapons, guided missiles, nuclear propulsion, transistors |
 
 These examples are a first draft for the GM to confirm.
 
