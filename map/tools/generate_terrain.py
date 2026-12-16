@@ -267,9 +267,13 @@ def main():
     # ------------------------------------------------------------- render
     S = args.scale
     pal = np.array([c for _, _, c in BIOMES], float)
-    col = pal[bio]
-    # smooth biome edges a bit
-    col = np.stack([ndi.gaussian_filter(col[..., k], 1.2) for k in range(3)], -1)
+    BG = np.array([12, 14, 20.0])
+    try:
+        font = ImageFont.truetype('DejaVuSans.ttf', 13 * S)
+        tfont = ImageFont.truetype('DejaVuSans-Bold.ttf', 15 * S)
+    except OSError:
+        font = tfont = ImageFont.load_default()
+
     # hillshade
     es = ndi.gaussian_filter(elev_m, 1.5)
     gy, gx = np.gradient(es)
@@ -279,29 +283,39 @@ def main():
     ll = np.sqrt(lx * lx + ly * ly + lz * lz)
     shade = (nx * lx + ny * ly + nz * lz) / (nn * ll)
     shade = shade / np.median(shade[land])
-    col = col * np.clip(shade, 0.72, 1.18)[..., None]
-    col *= (1 + 0.05 * hills[..., None] * land[..., None])
-    # ocean
+
+    landS = np.array(Image.fromarray((land | lake).astype(np.uint8) * 255).resize((W * S, H * S), Image.BILINEAR)) > 127
+    coast = landS ^ ndi.binary_erosion(landS)
+
+    def finish(col):
+        col = np.where(inside[..., None], col, BG)
+        img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC)
+        arr = np.array(img)
+        arr[coast] = (arr[coast] * 0.35).astype(np.uint8)
+        return Image.fromarray(arr)
+
+    def with_legend(img, title, rows):
+        leg_h = (40 + 22 * rows) * S
+        out = Image.new('RGB', (W * S, H * S + leg_h), tuple(int(v) for v in BG))
+        out.paste(img, (0, 0))
+        d2 = ImageDraw.Draw(out)
+        d2.text((20 * S, H * S + 10 * S), title, fill=(230, 230, 230), font=tfont)
+        return out, d2
+
+    # ---------------- map 1: biomes and rivers (flat colours)
+    col = pal[bio]
+    col = np.stack([ndi.gaussian_filter(col[..., k], 0.8) for k in range(3)], -1)
     shallow = np.array([56, 96, 142.0]); deep = np.array([34, 64, 110.0])
     oc = shallow[None, None] * (1 - depth[..., None]) + deep[None, None] * depth[..., None]
     warm_tint = np.array([40, 150, 160.0])
     wt = (warm_f * 0.45)[..., None]
     oc = oc * (1 - wt) + warm_tint * wt
-    # sea ice near the pole
     ice_f = np.clip((-lat - 72) / 8 + 0.6 * fbm(rng, (H, W), [3, 10, 25], [0.3, 0.6, 1.0]), 0, 1) ** 1.5 * 0.95
     ice_f = np.clip(ice_f, 0, 1)[..., None]
     oc = oc * (1 - ice_f) + np.array([222, 232, 240.0]) * ice_f
     col = np.where(ocean[..., None], oc, col)
     col = np.where(lake[..., None], pal[15], col)
-    col = np.where(inside[..., None], col, np.array([12, 14, 20.0]))
-    img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((W * S, H * S), Image.BICUBIC)
-
-    # coastline
-    landS = np.array(Image.fromarray((land | lake).astype(np.uint8) * 255).resize((W * S, H * S), Image.BILINEAR)) > 127
-    coast = landS ^ ndi.binary_erosion(landS)
-    arr = np.array(img)
-    arr[coast] = (arr[coast] * 0.35).astype(np.uint8)
-    img = Image.fromarray(arr)
+    img = finish(col)
     draw = ImageDraw.Draw(img)
 
     # rivers: trace from heads downstream, smooth, draw
@@ -316,7 +330,7 @@ def main():
     heads = idx[up_count[idx] == 0]
     drawn = np.zeros(H * W, bool)
     amax = acc2[land].max()
-    rcol = (46, 92, 156)
+    rcol = (40, 84, 168)
     polylines = []
     for h0 in sorted(heads, key=lambda i: -acc[i]):
         path = [h0]
@@ -346,26 +360,48 @@ def main():
             wdt = 1.0 + 3.6 * np.sqrt(max(0.0, accs[k] - thr) / (amax - thr))
             draw.line([tuple(pts[k] * S), tuple(pts[k + 1] * S)], fill=rcol, width=max(1, int(round(wdt * S / 2))))
 
-    # legend strip
-    leg_h = 112 * S
-    out = Image.new('RGB', (W * S, H * S + leg_h), (12, 14, 20))
-    out.paste(img, (0, 0))
-    d2 = ImageDraw.Draw(out)
-    try:
-        font = ImageFont.truetype('DejaVuSans.ttf', 13 * S)
-        tfont = ImageFont.truetype('DejaVuSans-Bold.ttf', 15 * S)
-    except OSError:
-        font = tfont = ImageFont.load_default()
-    d2.text((20 * S, H * S + 10 * S), 'World of 1910: terrain and biomes', fill=(230, 230, 230), font=tfont)
     present = set(np.unique(bio[land | lake]).tolist())
     shown = [b for b in BIOMES if b[0] != 0 and b[0] in present] + [(-1, 'River', rcol), (-2, 'Warm central sea', (70, 150, 165)), (-3, 'Sea ice', (222, 232, 240))]
     cols_n = 6
+    out, d2 = with_legend(img, 'World of 1910: biomes and rivers', (len(shown) + cols_n - 1) // cols_n)
     for k, (_, name, c) in enumerate(shown):
         cx = 20 * S + (k % cols_n) * (W * S - 40 * S) // cols_n
         cy = H * S + 36 * S + (k // cols_n) * 22 * S
         d2.rectangle([cx, cy, cx + 16 * S, cy + 14 * S], fill=c, outline=(200, 200, 200))
         d2.text((cx + 22 * S, cy - 1 * S), name, fill=(220, 220, 220), font=font)
-    out.save(os.path.join(args.out, 'world-1910-terrain.png'), optimize=True)
+    out.save(os.path.join(args.out, 'world-1910-biomes-rivers.png'), optimize=True)
+
+    # ---------------- map 2: elevation (hypsometric tints + hillshade)
+    stops_m = [0, 200, 500, 1000, 1500, 2000, 3000, 4000, 5000]
+    stops_c = np.array([(76, 134, 84), (126, 166, 96), (190, 196, 120), (214, 190, 126), (196, 156, 102),
+                        (170, 122, 84), (140, 104, 92), (190, 182, 182), (250, 250, 250)], float)
+    def ramp(v):
+        return np.stack([np.interp(v, stops_m, stops_c[:, k]) for k in range(3)], -1)
+    col = ramp(elev_m) * np.clip(shade, 0.6, 1.3)[..., None]
+    sea_m = [0, 0.35, 0.7, 1.0]
+    sea_c = np.array([(98, 146, 192), (70, 118, 172), (56, 100, 158), (30, 56, 104)], float)
+    oc2 = np.stack([np.interp(depth, sea_m, sea_c[:, k]) for k in range(3)], -1)
+    col = np.where(ocean[..., None], oc2, col)
+    col = np.where(lake[..., None], np.array([110, 160, 205.0]), col)
+    img = finish(col)
+    out, d2 = with_legend(img, 'World of 1910: elevation', 2)
+    bx0, bx1 = 20 * S, W * S - 20 * S
+    by0, by1 = H * S + 38 * S, H * S + 56 * S
+    nseg = len(stops_m) - 1
+    for x in range(bx0, bx1):
+        f = (x - bx0) / (bx1 - bx0) * nseg
+        k = min(int(f), nseg - 1); t = f - k
+        c = stops_c[k] * (1 - t) + stops_c[k + 1] * t
+        d2.line([(x, by0), (x, by1)], fill=tuple(int(v) for v in c))
+    d2.rectangle([bx0, by0, bx1, by1], outline=(200, 200, 200))
+    for k, m in enumerate(stops_m):
+        x = bx0 + (bx1 - bx0) * k // nseg
+        d2.line([(x, by1), (x, by1 + 5 * S)], fill=(200, 200, 200), width=S)
+        label = f'{m:,} m'
+        tw = d2.textlength(label, font=font)
+        tx = min(max(x - tw / 2, bx0), bx1 - tw)
+        d2.text((tx, by1 + 7 * S), label, fill=(220, 220, 220), font=font)
+    out.save(os.path.join(args.out, 'world-1910-elevation.png'), optimize=True)
 
     # data layers
     flat = pal[bio].astype(np.uint8)

@@ -2,13 +2,16 @@
 
 Generated terrain, climate, biomes and rivers drawn on the coastline of `map/world-1894.webp`. Nations and borders are not drawn yet.
 
-![Terrain map](world-1910-terrain.png)
+![Biomes and rivers](world-1910-biomes-rivers.png)
+
+![Elevation](world-1910-elevation.png)
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `world-1910-terrain.png` | Rendered map with legend, 4000 × 2120. Post this one in Discord. |
+| `world-1910-biomes-rivers.png` | Biome and river map with legend, 4000 × 2212. Post this in Discord. |
+| `world-1910-elevation.png` | Shaded elevation map with a metres scale, 4000 × 2168. Post this in Discord. |
 | `world-1910-biomes.png` | Flat biome colours at 2000 × 1000, one colour per biome (see the JSON for the colour key). Useful for "what terrain is at this pixel" lookups. |
 | `world-1910-elevation-m.png` | 16-bit greyscale, each pixel is elevation in metres. Sea is 0. |
 | `world-1910-rivers.png` | River mask, white where a major river runs. |
