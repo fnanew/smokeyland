@@ -533,7 +533,17 @@
     1442,
     788
    ],
-   "zoom": 4
+   "zoom": 4,
+   "railways": {
+    "source": "map/nations/koingrad-railways-source.png",
+    "blank": "map/nations/koingrad-cities-source.png",
+    "note": "world_2000 = origin + source_px / scale",
+    "origin_world_2000": [
+     1340,
+     692
+    ],
+    "scale": 9
+   }
   }
  ]
 }

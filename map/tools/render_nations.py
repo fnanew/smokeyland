@@ -86,6 +86,29 @@ def render_region(base, reg, cities, names, colour, cfg, S):
         f_c = ImageFont.truetype('DejaVuSans-Bold.ttf', 26)
     except OSError:
         f_t = f_l = f_c = ImageFont.load_default()
+    rw = reg.get('railways')
+    if rw:
+        a = np.array(Image.open(os.path.join(ROOT, '..', rw['source'])).convert('RGB')).astype(int)
+        b0 = np.array(Image.open(os.path.join(ROOT, '..', rw['blank'])).convert('RGB')).astype(int)
+        m = (np.abs(a - b0).sum(2) > 30) & (np.abs(a - a.mean(2, keepdims=True)).max(2) < 12)
+        m = ndi.binary_closing(ndi.binary_dilation(m, iterations=2), iterations=3)
+        from skimage.morphology import skeletonize
+        sk = skeletonize(m)
+        ys, xs = np.where(sk)
+        ox, oy = rw['origin_world_2000']; sc = rw['scale']
+        px = ((ox + xs / sc) * S - x0) * z
+        py = ((oy + ys / sc) * S - y0) * z
+        rail = np.zeros((img.size[1], img.size[0]), bool)
+        ok = (px >= 0) & (px < img.size[0]) & (py >= 0) & (py < img.size[1])
+        rail[py[ok].astype(int), px[ok].astype(int)] = True
+        rail = ndi.binary_closing(rail, iterations=2)
+        outer = ndi.binary_dilation(rail, iterations=3)
+        inner = ndi.binary_dilation(rail, iterations=1)
+        arr = np.array(img)
+        arr[outer] = (245, 240, 225)
+        arr[inner] = (35, 35, 35)
+        img = Image.fromarray(arr)
+        d = ImageDraw.Draw(img)
     for c in cities:
         if c['nation'] != k:
             continue
@@ -100,10 +123,14 @@ def render_region(base, reg, cities, names, colour, cfg, S):
     title = names.get(k) or f'Nation {k}'
     d2.text((24, H + 14), f'{title} ({k})', font=f_t, fill=(240, 240, 240))
     x = 24
-    for kind, label in (('capital', 'Capital'), ('major', 'Major city (~1 million)'), ('city', 'City (200,000 to 800,000)')):
+    for kind, label in (('capital', 'Capital'), ('major', 'Major city (~1M)'), ('city', 'City (200k to 800k)')):
         draw_city(d2, kind, x + 14, H + 104, 2.0)
         d2.text((x + 40, H + 91), label, font=f_l, fill=(220, 220, 220))
         x += 70 + int(d2.textlength(label, font=f_l))
+    if reg.get('railways'):
+        d2.line([(x, H + 104), (x + 34, H + 104)], fill=(245, 240, 225), width=8)
+        d2.line([(x, H + 104), (x + 34, H + 104)], fill=(35, 35, 35), width=3)
+        d2.text((x + 44, H + 91), 'Railway', font=f_l, fill=(220, 220, 220))
     slug = (names.get(k) or f'nation-{k}').lower().replace(' ', '-')
     full.save(os.path.join(OUT, f'{slug}-cities.png'), optimize=True)
 
