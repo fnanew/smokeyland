@@ -19,7 +19,7 @@ Add rows as needed.
 
 ## 2. Ship order of battle
 
-List each ship class in service, with the number of ships and where they are based.
+List each ship class in service, with the number of ships and where they are based. Name each ship on Form O-2 navy (`forms/oob/O2-navy-oob.md`).
 
 | Ship class | Type | Number in service | Number building (turns left) | Home port or fleet | Crew per ship | Status (active / reserve / refit) |
 | --- | --- | --- | --- | --- | --- | --- |

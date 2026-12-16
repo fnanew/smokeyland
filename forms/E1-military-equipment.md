@@ -68,4 +68,6 @@ Anything else the Umpire should know.
 
 **Ruling:** APPROVED / NEEDS RESEARCH / REJECTED
 
+**Register ID (if approved):**
+
 **Notes:**
