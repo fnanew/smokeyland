@@ -12,6 +12,13 @@ The GM's numbered nation map (`nations-numbered-source.png`) coloured and drawn 
 
 The other 30 nations are still shown by number.
 
+## Koingrad cities
+
+![Koingrad](koingrad-cities.png)
+
+`koingrad-cities.png` is a close-up of Koingrad with its capital (star), 4 major cities of about 1 million (yellow) and 7 cities of 200,000 to 800,000 (orange), placed from the GM's map `koingrad-cities-source.png`. The same markers appear small on the world map. City positions, types and names are in the `cities` list of `nations-config.json` (positions are on the 2000 × 1000 grid). The cities have no names yet: add a `name` and run the script to label them.
+
+
 ## Files
 
 | File | What it is |

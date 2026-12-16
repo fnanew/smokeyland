@@ -244,6 +244,10 @@
      2770,
      1445
     ]
+   ],
+   "name_xy_world_2000": [
+    1388,
+    688
    ]
   },
   {
@@ -391,6 +395,145 @@
      1673
     ]
    ]
+  }
+ ],
+ "city_types": {
+  "capital": "Capital city",
+  "major": "Major city, population about 1 million",
+  "city": "City, population 200,000 to 800,000"
+ },
+ "cities": [
+  {
+   "nation": 20,
+   "name": null,
+   "type": "capital",
+   "population": null,
+   "xy_world_2000": [
+    1363.0,
+    718.0
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1415.9,
+    728.4
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1384.2,
+    728.9
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1369.6,
+    740.2
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "major",
+   "population": "about 1,000,000",
+   "xy_world_2000": [
+    1381.6,
+    767.2
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1381.3,
+    708.4
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1364.1,
+    726.6
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1373.8,
+    732.8
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1396.2,
+    737.9
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1377.3,
+    744.2
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1360.0,
+    752.3
+   ]
+  },
+  {
+   "nation": 20,
+   "name": null,
+   "type": "city",
+   "population": "200,000 to 800,000",
+   "xy_world_2000": [
+    1376.8,
+    770.0
+   ]
+  }
+ ],
+ "regional_maps": [
+  {
+   "nation": 20,
+   "box_world_2000": [
+    1322,
+    678,
+    1442,
+    788
+   ],
+   "zoom": 4
   }
  ]
 }

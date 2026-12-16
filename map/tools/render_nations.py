@@ -61,6 +61,52 @@ def assign_colours(ids, adj):
     return colour
 
 
+def draw_city(d, kind, x, y, z):
+    if kind == 'capital':
+        r = 11 * z
+        import math
+        pts = [(x + (r if i % 2 == 0 else r * 0.45) * math.sin(i * math.pi / 5),
+                y - (r if i % 2 == 0 else r * 0.45) * math.cos(i * math.pi / 5)) for i in range(10)]
+        d.polygon(pts, fill=(255, 214, 0), outline=(0, 0, 0), width=max(1, int(1.6 * z)))
+    else:
+        r = (6 if kind == 'major' else 4) * z
+        fill = (255, 214, 0) if kind == 'major' else (245, 120, 20)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=fill, outline=(0, 0, 0), width=max(1, int(1.3 * z)))
+
+
+def render_region(base, reg, cities, names, colour, cfg, S):
+    k = reg['nation']
+    z = reg['zoom']
+    x0, y0, x1, y1 = (v * S for v in reg['box_world_2000'])
+    img = base.crop((x0, y0, x1, y1)).resize(((x1 - x0) * z, (y1 - y0) * z), Image.LANCZOS)
+    d = ImageDraw.Draw(img)
+    try:
+        f_t = ImageFont.truetype('DejaVuSerif-Bold.ttf', 44)
+        f_l = ImageFont.truetype('DejaVuSans.ttf', 22)
+    except OSError:
+        f_t = f_l = ImageFont.load_default()
+    for c in cities:
+        if c['nation'] != k:
+            continue
+        cx, cy = (c['xy_world_2000'][0] * S - x0) * z, (c['xy_world_2000'][1] * S - y0) * z
+        draw_city(d, c['type'], cx, cy, z * 0.55)
+        if c.get('name'):
+            d.text((cx + 16, cy - 14), c['name'], font=f_l, fill=(255, 255, 255), stroke_width=3, stroke_fill=(20, 20, 20))
+    W, H = img.size
+    full = Image.new('RGB', (W, H + 150), BG)
+    full.paste(img, (0, 0))
+    d2 = ImageDraw.Draw(full)
+    title = names.get(k) or f'Nation {k}'
+    d2.text((24, H + 14), f'{title} ({k})', font=f_t, fill=(240, 240, 240))
+    x = 24
+    for kind, label in (('capital', 'Capital'), ('major', 'Major city (~1 million)'), ('city', 'City (200,000 to 800,000)')):
+        draw_city(d2, kind, x + 14, H + 104, 2.0)
+        d2.text((x + 40, H + 91), label, font=f_l, fill=(220, 220, 220))
+        x += 70 + int(d2.textlength(label, font=f_l))
+    slug = (names.get(k) or f'nation-{k}').lower().replace(' ', '-')
+    full.save(os.path.join(OUT, f'{slug}-cities.png'), optimize=True)
+
+
 def main():
     cfg = json.load(open(CFG))
     names = {n['id']: n.get('name') for n in cfg['nations']}
@@ -173,6 +219,7 @@ def main():
     img[coast] = (img[coast] * 0.3).astype(np.uint8)
     img[border] = (40, 34, 30)
     out = Image.fromarray(img)
+    base = out.copy()
     d = ImageDraw.Draw(out)
     try:
         f_num = ImageFont.truetype('DejaVuSans-Bold.ttf', 30)
@@ -194,6 +241,9 @@ def main():
         dt = ndi.distance_transform_edt(main_piece)
         cy, cx = np.unravel_index(np.argmax(dt), dt.shape)
         name = names.get(k)
+        cfg_n = next(n_ for n_ in cfg['nations'] if n_['id'] == k)
+        if cfg_n.get('name_xy_world_2000'):
+            cx, cy = (v * S for v in cfg_n['name_xy_world_2000'])
         if name:
             for txt, font, oy in ((name, f_name, -12), (f'({k})', f_small, 28)):
                 tw = d.textlength(txt, font=font)
@@ -209,6 +259,15 @@ def main():
             'pieces': int(pn),
             'land_neighbours': sorted(adj[k]),
         })
+
+    # cities on the world map
+    cities = cfg.get('cities', [])
+    for c in cities:
+        draw_city(d, c['type'], c['xy_world_2000'][0] * S, c['xy_world_2000'][1] * S, 1.0)
+
+    # regional maps
+    for reg in cfg.get('regional_maps', []):
+        render_region(base, reg, cities, names, colour, cfg, S)
 
     # legend strip: one numbered swatch per nation
     per_row = 12
