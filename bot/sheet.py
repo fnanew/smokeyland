@@ -22,13 +22,17 @@ READ_ONLY_TABS = {"Read Me"}
 GM_ONLY_TABS = {"Settings"}
 LOG_TAB = "Bot Log"
 MAX_SHEET_CHARS = 150000
+# Tabs the bots write to but never need to read: Bot Log only grows, so sending
+# it on every call would cost more each week. The bots still log every write there.
+CONTEXT_SKIP_TABS = {t.strip() for t in os.environ.get(
+    "SHEET_CONTEXT_SKIP_TABS", LOG_TAB).split(",") if t.strip()}
 
 
 class GameSheet:
     def __init__(self):
         self.book = gspread.service_account(filename=KEY_FILE).open_by_key(SHEET_ID)
         self.lock = threading.Lock()
-        self.cache_text = ""
+        self.cache_tabs = {}  # tab -> text, in sheet order
         self.cache_time = 0.0
         self.formula_cols = {}  # tab -> set of 1-based column numbers
 
@@ -44,36 +48,42 @@ class GameSheet:
                     cols.add(i)
         return cols
 
-    def as_text(self, force=False):
-        """All tabs as tab-separated text, cached for REFRESH_SECONDS."""
+    def as_text(self, force=False, tabs=None):
+        """Tabs as tab-separated text, cached for REFRESH_SECONDS.
+
+        tabs: only these tabs (for example the ones just written to). By default
+        every tab except CONTEXT_SKIP_TABS."""
         with self.lock:
-            if not force and time.time() - self.cache_time < REFRESH_SECONDS:
-                return self.cache_text
-            parts = []
-            for ws in self.book.worksheets():
-                if ws.title not in self.formula_cols:
-                    self.formula_cols[ws.title] = self._find_formula_cols(ws)
-                rows = ws.get_all_values()
-                formula = self.formula_cols[ws.title]
-                lines = []
-                for n, r in enumerate(rows, start=1):
-                    # Skip rows that only hold filled-down formulas; keep real row numbers.
-                    if not any(v.strip() for i, v in enumerate(r, start=1) if i not in formula):
-                        continue
-                    while r and not r[-1].strip():
-                        r = r[:-1]
-                    lines.append(f"{n}\t" + "\t".join(r))
-                head = f"=== Tab: {ws.title} ==="
-                if self.formula_cols[ws.title] and ws.title not in READ_ONLY_TABS:
-                    names = ", ".join(rows[0][c - 1] for c in sorted(self.formula_cols[ws.title])
-                                      if rows and c <= len(rows[0]))
-                    head += f" (formula columns, never written: {names})"
-                parts.append(head + "\n" + "\n".join(lines))
-            text = "\n\n".join(parts)
+            if force or time.time() - self.cache_time >= REFRESH_SECONDS:
+                self._read_all()
+            names = tabs if tabs else [t for t in self.cache_tabs if t not in CONTEXT_SKIP_TABS]
+            text = "\n\n".join(self.cache_tabs[t] for t in names if t in self.cache_tabs)
             if len(text) > MAX_SHEET_CHARS:
                 text = text[:MAX_SHEET_CHARS] + "\n[...sheet cut off...]"
-            self.cache_text, self.cache_time = text, time.time()
             return text
+
+    def _read_all(self):
+        parts = {}
+        for ws in self.book.worksheets():
+            if ws.title not in self.formula_cols:
+                self.formula_cols[ws.title] = self._find_formula_cols(ws)
+            rows = ws.get_all_values()
+            formula = self.formula_cols[ws.title]
+            lines = []
+            for n, r in enumerate(rows, start=1):
+                # Skip rows that only hold filled-down formulas; keep real row numbers.
+                if not any(v.strip() for i, v in enumerate(r, start=1) if i not in formula):
+                    continue
+                while r and not r[-1].strip():
+                    r = r[:-1]
+                lines.append(f"{n}\t" + "\t".join(r))
+            head = f"=== Tab: {ws.title} ==="
+            if self.formula_cols[ws.title] and ws.title not in READ_ONLY_TABS:
+                names = ", ".join(rows[0][c - 1] for c in sorted(self.formula_cols[ws.title])
+                                  if rows and c <= len(rows[0]))
+                head += f" (formula columns, never written: {names})"
+            parts[ws.title] = head + "\n" + "\n".join(lines)
+        self.cache_tabs, self.cache_time = parts, time.time()
 
     # ---------- writing ----------
 

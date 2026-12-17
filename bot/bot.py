@@ -11,6 +11,7 @@ update rows in it. Mention a bot with RELOAD to pull the latest repo and sheet
 without restarting.
 """
 import os
+import json
 import asyncio
 import subprocess
 import pathlib
@@ -38,11 +39,25 @@ REPO_URL = os.environ.get("GAME_REPO_URL", "https://github.com/fnanew/smokeyland
 GAME_BRANCH = os.environ.get("GAME_BRANCH", "").strip()
 REPO_DIR = pathlib.Path(os.environ.get("GAME_REPO_DIR", "smokeyland"))
 TEXT_EXTS = {".md", ".txt", ".json", ".csv", ".yaml", ".yml"}
-SKIP_DIRS = {".git", "bot", "tools", "__pycache__"}  # bot code isn't game data
+# Bot code, map tools and old map versions aren't game data.
+SKIP_DIRS = {".git", "bot", "tools", "archive", "__pycache__"}
 PROMPT_FILES = {"opus-prompt.md", "haiku-prompt.md"}  # sent as the role, not twice
+# Map generator settings (pixel positions, colours): about 25,000 tokens the
+# bots never need. The map READMEs and world-1910-nations.json are still read.
+SKIP_FILES = {f.strip() for f in os.environ.get(
+    "GAME_SKIP_FILES", "nations-config.json,world-1910-terrain.json").split(",") if f.strip()}
 MAX_CHARS = 600000  # lower this if you get a "prompt is too long" error
 MAX_ATTACHMENT_CHARS = 60000
-HISTORY_LEN = 20
+# Chat history per channel. When either limit is passed, history is cut back to
+# half in one go, so the cached history stays the same for many turns instead
+# of changing (and missing the cache) on every message.
+HISTORY_LEN = int(os.environ.get("HISTORY_LEN", "16"))
+MAX_HISTORY_CHARS = int(os.environ.get("MAX_HISTORY_CHARS", "60000"))
+# The repo block is the same on every call, so it is cached. 1h keeps it warm
+# between messages minutes apart (5m would expire between most Discord turns).
+CACHE_TTL = os.environ.get("CACHE_TTL", "1h")  # "1h" or "5m"
+UMPIRE_EFFORT = os.environ.get("UMPIRE_EFFORT", "medium")  # low, medium, high
+INTAKE_EFFORT = os.environ.get("INTAKE_EFFORT", "medium")
 DISCORD_LIMIT = 1900  # Discord's limit is 2000 characters
 
 
@@ -57,6 +72,17 @@ def file_priority(p):
     if rel.startswith(("submissions/", "orders/")):
         return (3, rel)
     return (4, rel)      # forms, map data, everything else
+
+
+def read_game_file(p):
+    text = p.read_text(encoding="utf-8", errors="ignore")
+    if p.suffix.lower() == ".json":
+        # Pretty-printed JSON is mostly spaces and line breaks: send it compact.
+        try:
+            text = json.dumps(json.loads(text), separators=(",", ":"), ensure_ascii=False)
+        except ValueError:
+            pass
+    return text
 
 
 def sync_repo():
@@ -79,11 +105,10 @@ def load_repo_text():
     files = [p for p in REPO_DIR.rglob("*")
              if p.is_file() and p.suffix.lower() in TEXT_EXTS
              and not SKIP_DIRS.intersection(p.relative_to(REPO_DIR).parts)
-             and p.name not in PROMPT_FILES]
+             and p.name not in PROMPT_FILES and p.name not in SKIP_FILES]
     parts, total, skipped = [], 0, []
     for p in sorted(files, key=file_priority):
-        chunk = f"--- {p.relative_to(REPO_DIR).as_posix()} ---\n" + \
-                p.read_text(encoding="utf-8", errors="ignore")
+        chunk = f"--- {p.relative_to(REPO_DIR).as_posix()} ---\n" + read_game_file(p)
         if total + len(chunk) > MAX_CHARS:
             skipped.append(p.relative_to(REPO_DIR).as_posix())
             continue
@@ -111,10 +136,55 @@ SETUP_NOTE = (
     "GitHub repository, loaded when the bot started or last reloaded. You can read "
     "it but you cannot change GitHub or post anywhere except your reply. When a file "
     "should change, draft the exact edit for a human to commit. Do not comment on "
-    "these limits unless asked. Each user message starts with the server, channel "
-    "and the list of server channels. Text files attached to a message are included "
-    "after it, marked with their file names."
+    "these limits unless asked. Each user message starts with the server and channel; "
+    "the newest message also lists the server's channels and, when the sheet is "
+    "connected, holds a current copy of the game's Google Sheet. Text files attached "
+    "to a message are included after it, marked with their file names."
 )
+
+SHEET_NOTE = (
+    "Current contents of the game's Google Sheet (bot data). The first number on each "
+    "line is the sheet row number. Follow the rules in its Read Me tab. Use the "
+    "sheet_add_row and sheet_update_cells tools to record what you decide; each write "
+    "is logged in Bot Log for you.\n\n")
+
+
+def text_blocks(content):
+    """Message content as a list of blocks (history is stored this way so that a
+    message renders the same whether or not it carries a cache marker)."""
+    if isinstance(content, str):
+        return [{"type": "text", "text": content}]
+    return list(content)
+
+
+def with_cache_marks(convo, positions, ttl="5m"):
+    """Copy of convo with a cache marker on the last block of each message at
+    positions. The stored history is never changed, so markers don't pile up
+    (the API allows four per request)."""
+    out = list(convo)
+    for i in positions:
+        if not -len(out) <= i < len(out):
+            continue
+        msg = out[i]
+        blocks = [b if isinstance(b, dict) else b.model_dump(exclude_none=True)
+                  for b in text_blocks(msg["content"])]
+        if not blocks:
+            continue
+        blocks[-1] = {**blocks[-1], "cache_control": {"type": "ephemeral", "ttl": ttl}}
+        out[i] = {**msg, "content": blocks}
+    return out
+
+
+def trim_history(msgs):
+    """Cut history back to half its limits once it passes them."""
+    def size():
+        return sum(len(b.get("text", "")) for m in msgs for b in text_blocks(m["content"]))
+    if len(msgs) <= HISTORY_LEN and size() <= MAX_HISTORY_CHARS:
+        return
+    while len(msgs) > 1 and (len(msgs) > HISTORY_LEN // 2 or size() > MAX_HISTORY_CHARS // 2):
+        msgs.pop(0)
+    while msgs and msgs[0]["role"] != "user":
+        msgs.pop(0)
 
 
 def split_for_discord(text, limit=DISCORD_LIMIT):
@@ -146,11 +216,12 @@ async def read_attachments(message):
 
 
 class GameBot:
-    def __init__(self, name, model, role, max_tokens, listen_to_bots=False):
+    def __init__(self, name, model, role, max_tokens, effort="medium", listen_to_bots=False):
         self.name = name
         self.model = model
         self.role = role
         self.max_tokens = max_tokens
+        self.effort = effort
         # Only the Umpire listens to other bots, so the Intake bot can pass it
         # cases. The Umpire never mentions the Intake bot, so there is no loop.
         self.listen_to_bots = listen_to_bots
@@ -167,26 +238,17 @@ class GameBot:
         self.system = [{
             "type": "text",
             "text": f"{self.role}\n\n{SETUP_NOTE}\n\n{repo_text}",
-            "cache_control": {"type": "ephemeral"},
+            "cache_control": {"type": "ephemeral", "ttl": CACHE_TTL},
         }]
 
-    async def build_system(self):
-        """The cached repo block, plus a fresh copy of the Google Sheet."""
-        if not SHEET:
-            return self.system
+    async def sheet_text(self, tabs=None):
+        """The Google Sheet as text. It goes in the newest message, not the system
+        prompt, so a sheet change doesn't throw away the cached repo and history."""
         try:
-            text = await asyncio.to_thread(SHEET.as_text)
+            return await asyncio.to_thread(SHEET.as_text, False, tabs)
         except Exception as e:
             print(f"[{self.name}] SHEET READ ERROR: {type(e).__name__}: {e}", flush=True)
-            text = "(The Google Sheet could not be read just now.)"
-        return self.system + [{
-            "type": "text",
-            "text": ("Current contents of the game's Google Sheet (bot data). The first "
-                     "number on each line is the sheet row number. Follow the rules in its "
-                     "Read Me tab. Use the sheet_add_row and sheet_update_cells tools to "
-                     "record what you decide; each write is logged in Bot Log for you.\n\n"
-                     + text),
-        }]
+            return "(The Google Sheet could not be read just now.)"
 
     async def run_tool(self, block, message):
         args = block.input or {}
@@ -209,25 +271,47 @@ class GameBot:
             return {"type": "tool_result", "tool_use_id": block.id,
                     "content": f"Error: {e}", "is_error": True}
 
-    async def ask_claude(self, msgs, message):
-        """Calls Claude, running sheet tools until it gives a final answer."""
-        convo = list(msgs)
+    async def ask_claude(self, msgs, extra_context, message):
+        """Calls Claude, running sheet tools until it gives a final answer.
+
+        msgs is the stored history, ending with the new user message.
+        extra_context (channel list, sheet) is added to the new message for this
+        turn only, so it is never stored or re-sent in later turns."""
+        history, current = msgs[:-1], msgs[-1]
+        convo = history + [{"role": "user",
+                            "content": extra_context + text_blocks(current["content"])}]
+        # Cache markers: the repo (in system), the end of the stored history (read
+        # again next turn), and the end of this request (read again by each tool round).
+        history_end = len(history) - 1
         texts = []
+        extra = {"tools": game_sheet.TOOLS} if SHEET else {}
         for _ in range(MAX_TOOL_ROUNDS):
-            extra = {"tools": game_sheet.TOOLS} if SHEET else {}
             resp = await claude.messages.create(
                 model=self.model,
                 max_tokens=self.max_tokens,
-                system=await self.build_system(),
-                messages=convo,
+                system=self.system,
+                messages=with_cache_marks(
+                    convo, [i for i in (history_end, len(convo) - 1) if i >= 0]),
+                extra_body={"output_config": {"effort": self.effort}},
                 **extra,
             )
+            u = resp.usage
+            print(f"[{self.name}] tokens: in {u.input_tokens}, cache read "
+                  f"{u.cache_read_input_tokens or 0}, cache write "
+                  f"{u.cache_creation_input_tokens or 0}, out {u.output_tokens}", flush=True)
             texts += [b.text for b in resp.content if b.type == "text"]
             if resp.stop_reason != "tool_use":
                 break
             convo.append({"role": "assistant", "content": resp.content})
-            results = [await self.run_tool(b, message)
-                       for b in resp.content if b.type == "tool_use"]
+            calls = [b for b in resp.content if b.type == "tool_use"]
+            results = [await self.run_tool(b, message) for b in calls]
+            # After a write, send a fresh copy of just the tabs written to, so the
+            # next round sees real row numbers without re-sending the whole sheet.
+            written = sorted({(b.input or {}).get("tab") for b, r in zip(calls, results)
+                              if not r.get("is_error")} - {None})
+            if written:
+                results.append({"type": "text", "text": "Sheet tabs after your changes:\n\n"
+                                + await self.sheet_text(written)})
             convo.append({"role": "user", "content": results})
         return "\n\n".join(t.strip() for t in texts if t.strip()), resp.stop_reason
 
@@ -253,13 +337,17 @@ class GameBot:
             await reload_all(message.channel)
             return
 
+        extra_context = []
         if message.guild:
+            header = f"[Server: {message.guild.name} | Channel: #{message.channel.name}]"
             names = ", ".join(f"#{c.name}" for c in message.guild.text_channels
                               if c.permissions_for(message.guild.me).view_channel)
-            header = (f"[Server: {message.guild.name} | Channel: #{message.channel.name} | "
-                      f"Channels: {names}]")
+            extra_context.append({"type": "text", "text": f"[Server channels: {names}]"})
         else:
             header = "[Direct message]"
+        if SHEET:
+            extra_context.insert(0, {"type": "text",
+                                     "text": SHEET_NOTE + await self.sheet_text()})
 
         attached = await read_attachments(message)
         content = f"{header}\n{message.author.display_name}: {text}"
@@ -269,14 +357,12 @@ class GameBot:
         lock = self.locks.setdefault(message.channel.id, asyncio.Lock())
         async with lock:
             msgs = self.history.setdefault(message.channel.id, [])
-            msgs.append({"role": "user", "content": content})
-            msgs[:] = msgs[-HISTORY_LEN:]
-            while msgs and msgs[0]["role"] != "user":
-                msgs.pop(0)
+            msgs.append({"role": "user", "content": text_blocks(content)})
+            trim_history(msgs)
 
             try:
                 async with message.channel.typing():
-                    reply, stop_reason = await self.ask_claude(msgs, message)
+                    reply, stop_reason = await self.ask_claude(msgs, extra_context, message)
                 reply = reply or "(no text returned, try again)"
                 if stop_reason == "max_tokens":
                     reply += "\n\n*(Reply hit the length limit and was cut off. Ask me to continue.)*"
@@ -287,7 +373,7 @@ class GameBot:
                 await message.channel.send("Sorry, I hit an error. Check the terminal.")
                 return
 
-            msgs.append({"role": "assistant", "content": reply})
+            msgs.append({"role": "assistant", "content": text_blocks(reply)})
             if self.name == "Intake":
                 # Turn "@Umpire" into a real mention so the Umpire picks up the case.
                 for b in BOTS:
@@ -307,7 +393,7 @@ async def reload_all(channel):
         b.set_repo_text(repo_text)
     note = f"Reloaded the game repo ({len(repo_text):,} characters)."
     if SHEET:
-        await asyncio.to_thread(SHEET.as_text, True)
+        await asyncio.to_thread(SHEET.as_text, True)  # force a reread
         note += " Reread the Google Sheet."
     if skipped:
         note += f" Skipped {len(skipped)} files over the size limit."
@@ -322,13 +408,13 @@ async def main():
         "Umpire", "claude-opus-5-5",
         load_prompt("opus-prompt.md",
                     "You are the Umpire (Opus). Rule on designs and decide battles."),
-        max_tokens=16000, listen_to_bots=True,
+        max_tokens=16000, effort=UMPIRE_EFFORT, listen_to_bots=True,
     )
     intake = GameBot(
         "Intake", "claude-haiku-5-5",
         load_prompt("haiku-prompt.md",
                     "You are the Intake bot (Haiku). Check player forms and run NPC nations."),
-        max_tokens=8000,
+        max_tokens=8000, effort=INTAKE_EFFORT,
     )
     BOTS.extend([umpire, intake])
     for b in BOTS:
