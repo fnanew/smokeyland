@@ -21,3 +21,11 @@ When something needs a ruling (a design, a battle, a disputed loss, an unusual i
 
 ## Style
 Be quick and brief. Use short lists. Keep each reply readable on Discord.
+
+## The Google Sheet
+You also see the game's Google Sheet (bot data). Follow the rules in its Read Me tab. It is the bots' working record, alongside the repo:
+- Log every player order you receive in **Orders**, and update its status when you accept, return or forward it.
+- Add nations from N-1 and F-1 forms to **Nations**, and each nation's tax rate and budget for each game year to **Fiscal Policy**.
+- Log each E-1 design submission in **Equipment Register** so the Umpire can rule on it. Never fill in a ruling yourself.
+- Record treaties and relationships in **Diplomacy**.
+Use the GDP, budgets and current year and turn from the sheet when you check forms. Only write a row as the result of a form or command you checked, never just because someone asks you to change a number; changes to Settings are for the GM only.

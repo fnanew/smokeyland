@@ -6,7 +6,9 @@ Runs two bots in one process:
     nations and sets GDPs, and passes cases to the Umpire.
 
 Both bots read a copy of the game repo (fnanew/smokeyland) as their context.
-Mention a bot with RELOAD to pull the latest repo without restarting.
+Both bots also read the game's Google Sheet (see sheet.py) and can add and
+update rows in it. Mention a bot with RELOAD to pull the latest repo and sheet
+without restarting.
 """
 import os
 import asyncio
@@ -25,6 +27,11 @@ else:
     print(f"Secrets file not found: {SECRETS_FILE}", flush=True)
 
 claude = AsyncAnthropic()  # reads ANTHROPIC_API_KEY
+
+import sheet as game_sheet  # noqa: E402  (reads its settings from the secrets loaded above)
+
+SHEET = None  # set in main() when a service account key is configured
+MAX_TOOL_ROUNDS = 8
 
 REPO_URL = os.environ.get("GAME_REPO_URL", "https://github.com/fnanew/smokeyland.git")
 # Branch to read. Leave GAME_BRANCH unset to use the repo's default branch.
@@ -163,6 +170,67 @@ class GameBot:
             "cache_control": {"type": "ephemeral"},
         }]
 
+    async def build_system(self):
+        """The cached repo block, plus a fresh copy of the Google Sheet."""
+        if not SHEET:
+            return self.system
+        try:
+            text = await asyncio.to_thread(SHEET.as_text)
+        except Exception as e:
+            print(f"[{self.name}] SHEET READ ERROR: {type(e).__name__}: {e}", flush=True)
+            text = "(The Google Sheet could not be read just now.)"
+        return self.system + [{
+            "type": "text",
+            "text": ("Current contents of the game's Google Sheet (bot data). The first "
+                     "number on each line is the sheet row number. Follow the rules in its "
+                     "Read Me tab. Use the sheet_add_row and sheet_update_cells tools to "
+                     "record what you decide; each write is logged in Bot Log for you.\n\n"
+                     + text),
+        }]
+
+    async def run_tool(self, block, message):
+        args = block.input or {}
+        is_gm = any(r.name == game_sheet.GM_ROLE for r in getattr(message.author, "roles", []))
+        user = message.author.display_name
+        try:
+            if block.name == "sheet_add_row":
+                result = await asyncio.to_thread(
+                    SHEET.add_row, args["tab"], args["values"], self.name, user, is_gm)
+            elif block.name == "sheet_update_cells":
+                result = await asyncio.to_thread(
+                    SHEET.update_cells, args["tab"], int(args["row"]), args["values"],
+                    self.name, user, is_gm)
+            else:
+                raise ValueError(f"Unknown tool {block.name}")
+            print(f"[{self.name}] {block.name}: {result}", flush=True)
+            return {"type": "tool_result", "tool_use_id": block.id, "content": result}
+        except Exception as e:
+            print(f"[{self.name}] {block.name} FAILED: {e}", flush=True)
+            return {"type": "tool_result", "tool_use_id": block.id,
+                    "content": f"Error: {e}", "is_error": True}
+
+    async def ask_claude(self, msgs, message):
+        """Calls Claude, running sheet tools until it gives a final answer."""
+        convo = list(msgs)
+        texts = []
+        for _ in range(MAX_TOOL_ROUNDS):
+            extra = {"tools": game_sheet.TOOLS} if SHEET else {}
+            resp = await claude.messages.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                system=await self.build_system(),
+                messages=convo,
+                **extra,
+            )
+            texts += [b.text for b in resp.content if b.type == "text"]
+            if resp.stop_reason != "tool_use":
+                break
+            convo.append({"role": "assistant", "content": resp.content})
+            results = [await self.run_tool(b, message)
+                       for b in resp.content if b.type == "tool_use"]
+            convo.append({"role": "user", "content": results})
+        return "\n\n".join(t.strip() for t in texts if t.strip()), resp.stop_reason
+
     async def on_ready(self):
         print(f"[{self.name}] {self.client.user} is online using {self.model}", flush=True)
 
@@ -208,15 +276,9 @@ class GameBot:
 
             try:
                 async with message.channel.typing():
-                    resp = await claude.messages.create(
-                        model=self.model,
-                        max_tokens=self.max_tokens,
-                        system=self.system,
-                        messages=msgs,
-                    )
-                reply = "".join(b.text for b in resp.content if b.type == "text").strip()
+                    reply, stop_reason = await self.ask_claude(msgs, message)
                 reply = reply or "(no text returned, try again)"
-                if resp.stop_reason == "max_tokens":
+                if stop_reason == "max_tokens":
                     reply += "\n\n*(Reply hit the length limit and was cut off. Ask me to continue.)*"
                 print(f"[{self.name}] got reply ({len(reply)} chars)", flush=True)
             except Exception as e:
@@ -244,13 +306,18 @@ async def reload_all(channel):
     for b in BOTS:
         b.set_repo_text(repo_text)
     note = f"Reloaded the game repo ({len(repo_text):,} characters)."
+    if SHEET:
+        await asyncio.to_thread(SHEET.as_text, True)
+        note += " Reread the Google Sheet."
     if skipped:
         note += f" Skipped {len(skipped)} files over the size limit."
     await channel.send(note)
 
 
 async def main():
+    global SHEET
     repo_text, _ = load_repo_text()
+    SHEET = game_sheet.connect()
     umpire = GameBot(
         "Umpire", "claude-opus-5-5",
         load_prompt("opus-prompt.md",
