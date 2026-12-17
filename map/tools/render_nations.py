@@ -13,6 +13,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(__file__))
+from archive import save_png  # noqa: E402
+
 sys.path.insert(0, os.path.dirname(__file__))
 from generate_terrain import load_masks  # noqa: E402
 
@@ -21,7 +25,7 @@ CFG = os.path.join(ROOT, 'nations', 'nations-config.json')
 OUT = os.path.join(ROOT, 'nations')
 TER = os.path.join(ROOT, 'terrain')
 
-HIGHLIGHT = {20: (196, 52, 58)}
+HIGHLIGHT = {20: (160, 74, 70)}
 UNCLAIMED = (232, 236, 240)
 SEA = (74, 108, 146)
 BG = (12, 14, 20)
@@ -39,13 +43,13 @@ def assign_colours(ids, adj):
     pool = []
     for i in range(240):
         h = (i * 0.618033988749895) % 1.0
-        light = (0.72, 0.52, 0.82, 0.40, 0.62)[i % 5]
-        sat = (0.65, 0.80, 0.50, 0.70)[(i // 5) % 4]
+        light = (0.64, 0.54, 0.71, 0.48, 0.60)[i % 5]
+        sat = (0.22, 0.28, 0.17, 0.25)[(i // 5) % 4]
         rgb = tuple(int(round(v * 255)) for v in colorsys.hls_to_rgb(h, light, sat))
         pool.append(rgb)
     fixed = dict(HIGHLIGHT)
     avoid = [SEA, UNCLAIMED, (60, 100, 160)] + list(fixed.values())
-    pool = [c for c in pool if min(cdist(c, v) for v in avoid) > 110]
+    pool = [c for c in pool if min(cdist(c, v) for v in avoid) > 45]
     colour = dict(fixed)
     for k in sorted(ids, key=lambda k: (-len(adj[k]), k)):
         if k in colour:
@@ -139,7 +143,7 @@ def render_region(base, reg, cities, names, colour, cfg, S):
         d2.line([(x, H + 104), (x + 34, H + 104)], fill=(35, 35, 35), width=3)
         d2.text((x + 44, H + 91), 'Railway', font=f_l, fill=(220, 220, 220))
     slug = (names.get(k) or f'nation-{k}').lower().replace(' ', '-')
-    full.save(os.path.join(OUT, f'{slug}-cities.png'), optimize=True)
+    save_png(full, os.path.join(OUT, f'{slug}-cities.png'), optimize=True)
 
 
 def main():
@@ -329,12 +333,12 @@ def main():
         y = H2 + 62 + (i // per_row) * 44
         d2.rectangle([x, y, x + 46, y + 30], fill=c, outline=(200, 200, 200))
         d2.text((x + 58, y), t, fill=(220, 220, 220), font=f_leg)
-    full.save(os.path.join(OUT, 'world-1910-nations.png'), optimize=True)
+    save_png(full, os.path.join(OUT, 'world-1910-nations.png'), optimize=True)
 
     # data: 2000 x 1000 index raster (0 sea, 255 unclaimed, else nation id)
     small = nat[::S, ::S].copy()
     small = np.where(small == -1, 255, small).astype(np.uint8)
-    Image.fromarray(small).save(os.path.join(OUT, 'world-1910-nation-ids.png'))
+    save_png(Image.fromarray(small), os.path.join(OUT, 'world-1910-nation-ids.png'))
     json.dump({'nations': data, 'id_raster': 'world-1910-nation-ids.png (0 sea, 255 unclaimed, otherwise nation id)'},
               open(os.path.join(OUT, 'world-1910-nations.json'), 'w'), indent=1)
     print(len(ids), 'nations;', 'unclaimed share', round(100 * (nat == -1).sum() / land_px, 1))

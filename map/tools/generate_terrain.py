@@ -10,6 +10,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(__file__))
+from archive import save_png  # noqa: E402
+
 # ----------------------------------------------------------------- masks
 def load_masks(path):
     a = np.array(Image.open(path).convert('RGB')).astype(int)
@@ -369,7 +373,7 @@ def main():
         cy = H * S + 36 * S + (k // cols_n) * 22 * S
         d2.rectangle([cx, cy, cx + 16 * S, cy + 14 * S], fill=c, outline=(200, 200, 200))
         d2.text((cx + 22 * S, cy - 1 * S), name, fill=(220, 220, 220), font=font)
-    out.save(os.path.join(args.out, 'world-1910-biomes-rivers.png'), optimize=True)
+    save_png(out, os.path.join(args.out, 'world-1910-biomes-rivers.png'), optimize=True)
 
     # ---------------- map 2: elevation (hypsometric tints + hillshade)
     stops_m = [0, 200, 500, 1000, 1500, 2000, 3000, 4000, 5000]
@@ -401,19 +405,19 @@ def main():
         tw = d2.textlength(label, font=font)
         tx = min(max(x - tw / 2, bx0), bx1 - tw)
         d2.text((tx, by1 + 7 * S), label, fill=(220, 220, 220), font=font)
-    out.save(os.path.join(args.out, 'world-1910-elevation.png'), optimize=True)
+    save_png(out, os.path.join(args.out, 'world-1910-elevation.png'), optimize=True)
 
     # data layers
     flat = pal[bio].astype(np.uint8)
     flat[~inside] = (12, 14, 20)
     flat[ocean] = pal[0]
-    Image.fromarray(flat).save(os.path.join(args.out, 'world-1910-biomes.png'), optimize=True)
-    Image.fromarray(np.clip(elev_m, 0, 65535).astype(np.uint16)).save(os.path.join(args.out, 'world-1910-elevation-m.png'))
+    save_png(Image.fromarray(flat), os.path.join(args.out, 'world-1910-biomes.png'), optimize=True)
+    save_png(Image.fromarray(np.clip(elev_m, 0, 65535).astype(np.uint16)), os.path.join(args.out, 'world-1910-elevation-m.png'))
     rmask = np.zeros((H, W), np.uint8)
     for pts, _ in polylines:
         for p in pts[::3]:
             rmask[min(H - 1, int(p[1])), min(W - 1, int(p[0]))] = 255
-    Image.fromarray(rmask).save(os.path.join(args.out, 'world-1910-rivers.png'), optimize=True)
+    save_png(Image.fromarray(rmask), os.path.join(args.out, 'world-1910-rivers.png'), optimize=True)
     stats = {}
     for bid, name, c in BIOMES:
         if bid in (0, 15):
